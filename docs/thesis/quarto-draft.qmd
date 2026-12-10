@@ -1,0 +1,2483 @@
+---
+title: "Statistical and Machine Learning models for predicting maternal complications in severe preeclampsia: A comparative study using data augmentation in Benin"
+author: "Joao BABADOUDOU"
+format: 
+  pdf:
+    pdf-engine: xelatex
+    latex-auto-install: true
+    include-in-header: preamble.tex
+    mainfont: "Latin Modern Roman"
+    fontsize: 12.5pt
+    number-sections: true 
+    toc: true
+    toc-depth: 3
+    lof: true
+    lot: true
+    keep-tex: true
+bibliography: references.bib
+colorlinks: true
+link-citations: true
+csl: apa.csl
+---
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+source("D:/DiskD/Master_program/Thesis2025/codes/cleaning.R" )
+```
+
+\newpage
+
+# Chapter 1: Introduction {#intro}
+
+## Problematic and justification {#prob}
+
+Preeclampsia is a hypertensive disorder unique to pregnancy, responsible for approximately 14% of maternal deaths and 10-25% of perinatal deaths worldwide [@bokuda2023]. In Benin's Atlantique Department, from 2019 to 2022, severe preeclampsia and its complications accounted for 20.65% of maternal deaths [@y.s.vodouhe2025]. This complex condition, affecting multiple bodily systems, is diagnosed by the sudden onset of hypertension after 20 weeks of gestation, combined with at least one other related complication such as proteinuria, maternal organ dysfunction, or uteroplacental dysfunction [@dimitriadis2023]. It exclusively occurs when a placenta is present or was recently present and is classified as preterm (delivery before 37 weeks), term (delivery at or after 37 weeks), or postpartum preeclampsia [@dimitriadis2023]. Characterized by high blood pressure (≥140/90 mm Hg) and proteinuria (≥0.3 g/24 hours), preeclampsia can lead to severe complications, including organ damage, premature birth, and increased maternal and fetal mortality.
+
+This disorder remains one of the leading causes of maternal and perinatal morbidity and mortality, especially in low- and middle-income countries [@obstetricsandgynaecologystatespecialisthospitalgombe.2022], where timely diagnosis and effective treatment are often lacking. In Benin specifically, the maternal mortality ratio remains high at 397 deaths per 100,000 live births, with hypertensive disorders consistently ranking among the top three causes [@who2020mmr]. Given these high stakes, extensive research has been conducted globally, with studies examining risk factors across diverse populations [@wang2025; @han2024; @mulla2007], developing predictive models [@melesse2025; @okoror2018], and evaluating treatment effectiveness [@meugene2020]. These studies have primarily explored factors influencing the risk of complications for both early and late onset [@jhee2019a], the impact of treatments on pregnancy outcomes [@berhan2015], and the development of predictive models for complications. The majority of this research employs prospective, retrospective, and cohort study designs, utilizing models such as logistic regression [@veronique2022], fullPIERS and miniPIERS for predicting adverse maternal outcomes [@ukah2017], Support Vector Machines (SVM) [@zhang2025], and other machine learning approaches.
+
+Nevertheless, many predictors in these models rely on costly or inaccessible measurements (such as liver enzyme panels, or specialized biomarkers), hindering their implementation in resource-constrained environments and exacerbating disparities in mortality rates, which are up to 40 times higher in the least developed countries than in Europe [@tesfahun2023]. In such settings, women with severe preeclampsia or eclampsia frequently present at tertiary facilities in advanced stages, often requiring urgent delivery [@ngowa2015]. This delays risk stratification and strains providers' capacity to deliver targeted care. Moreover, severe class imbalance in maternal health datasets, where adverse outcomes typically occur in only 5-15% of severe preeclampsia cases, poses substantial challenges for traditional predictive modeling approaches [@ranjbar2024; @antwi2017]. This imbalance often results in models with high overall accuracy but poor sensitivity for detecting the minority class (adverse outcomes), which is particularly problematic in clinical settings where false negatives (missed high-risk cases) carry severe consequences.
+
+Recognizing these methodological and contextual challenges, this study adopts a comparative approach to develop context-adapted predictive models specifically designed for resource-limited referral hospitals. We systematically evaluate both traditional statistical approaches (logistic regression, ridge regression, Bayesian logistic regression, and LogitBoost) and modern machine learning methods (XGBoost, Gradient Boosting Machine, Random Forest, Support Vector Machine, and Artificial Neural Networks) using retrospective data from a tertiary hospital in Benin. Critically, we employ multiple synthetic data augmentation techniques, specifically Kernel Density Estimation (KDE) and Copula-based methods, to address the inherent class imbalance that hampers prediction of rare adverse outcomes.
+
+Our core research question is: Which modeling approach provides best predictive performance for maternal complications in severe preeclampsia and eclampsia? By answering this question using readily available clinical variables (vital signs, basic laboratory values, and demographic factors), we aim to facilitate earlier risk stratification in high-pressure emergency settings and provide evidence-based guidance for implementing predictive tools in resource-constrained West African healthcare contexts. This study focuses specifically on variables that can be obtained without advanced laboratory infrastructure, making our findings directly applicable to the majority of referral hospitals in sub-Saharan Africa.
+
+## Objectives {#obj}
+
+The principal objective of this research is to compare the predictive performance of statistical models versus machine learning models for maternal complications in the context of severe preeclampsia and eclampsia. For reaching this out, let's:
+
+-   estimate the predictive models using statistical models and machine learning models
+
+-   compare both models using performance metrics
+
+-   compare improvement in model performance made by the two data augmentation methods
+
+## Hypothesis {#hypo}
+
+Based on the objectives of the study, the following hypotheses are proposed:
+
+-   Both statistical and machine learning models can achieve clinically acceptable predictive performance (AUC ≥ 0.70) for identifying adverse maternal outcomes.
+
+-   Machine learning models will demonstrate better balance between precision and recall (F1-Score) compared to statistical models for predicting maternal complications.
+
+-   Synthetic data augmentation using KDE or Copula methods will significantly improve model performance for minority class prediction (adverse outcomes), particularly enhancing recall.
+
+## Study Significance and Expected Contributions {#significance}
+
+This research makes several contributions to maternal health informatics and predictive modeling in resource-limited settings:
+
+Methodologically, we provide a systematic comparison of statistical versus machine learning approaches specifically tailored for maternal complication prediction in sub-Saharan African tertiary hospitals, including evaluation of synthetic data augmentation techniques for addressing class imbalance. Our comparison of KDE-based and Copula-based augmentation methods contributes to the growing literature on handling imbalanced medical datasets.
+
+By restricting our models to readily available clinical variables, vital signs (blood pressure, pulse rate, temperature), basic laboratory values (urine protein, hemoglobin), and demographic factors (age, parity, gestational age), our predictive tools are designed for implementation in settings where advanced biomarkers, specialized equipment, or comprehensive laboratory panels are unavailable. This directly addresses the resource constraints faced by tertiary hospitals across West Africa and similar low-resource contexts globally.
+
+\newpage
+
+# Chapter 2: Literature review
+
+## Introduction
+
+Preeclampsia and eclampsia remain leading causes of maternal morbidity and mortality worldwide, especially in low- and middle-income countries. Understanding the factors associated with adverse maternal outcomes is critical for early intervention and clinical decision-making.\
+This chapter reviews existing literature on the clinical aspects of preeclampsia and eclampsia, known predictors of adverse outcomes, and recent advances in predictive modeling within maternal health. It concludes by identifying the research gap that motivates the present study.
+
+<!-- * Briefly present the importance of studying adverse maternal outcomes in preeclampsia and eclampsia. -->
+
+<!-- * State the purpose of the literature review: to summarize existing evidence and identify the research gap motivating your study. -->
+
+## Preeclampsia and Eclampsia: Clinical and Epidemiological Overview
+
+Preeclampsia is a high blood pressure disorder that typically develops after 20 weeks into pregnancy, diagnosed based on the onset of hypertension (blood pressure ≥140/90 mm Hg) and proteinuria (≥0.3 g/24 hours) [@who2025], while eclampsia is defined as the occurrence of new-onset grand mal seizures in women with preeclampsia [@newman2024]. According to the American College of Obstetricians and Gynecologists (ACOG), preeclampsia is a disorder of pregnancy associated with new-onset hypertension, usually with accompanying proteinuria, which occurs most often after 20 weeks of gestation and frequently near term [@karrar2025]. The pathophysiology of these conditions involves a two-stage process: initial abnormal placentation resulting from insufficient cytotrophoblast invasion of spiral arteries leads to reduced placental perfusion, which subsequently triggers the release of placental antiangiogenic factors such as soluble fms-like tyrosine kinase-1 (sFlt-1) and soluble endoglin into the maternal circulation, causing widespread maternal endothelial dysfunction [@tomimatsu2019]. This endothelial dysfunction results in enhanced formation of vasoconstrictors like endothelin and thromboxane[@granger2001], increased vascular sensitivity to angiotensin II, and decreased formation of vasodilators such as nitric oxide and prostacyclin, ultimately causing hypertension by impairing renal-pressure natriuresis and increasing total peripheral resistance. Common maternal complications include eclampsia, HELLP syndrome (hemolysis, elevated liver enzymes, and low platelets), pulmonary edema, acute kidney injury, hepatocellular injury, thrombocytopenia, cerebrovascular accident, and placental abruption [@nankali2013], while fetal complications encompass intrauterine growth restriction, oligohydramnios, preterm birth, and stillbirth[@dulay2024]. Globally, preeclampsia affects 2-8% of pregnancies worldwide, with approximately 46,000 maternal deaths and around 500,000 fetal or newborn deaths annually, and preeclampsia and eclampsia are responsible for approximately 10% of maternal deaths in Asia and Africa, and 25% in Latin America [@who2025]. The burden is disproportionately higher in low-resource settings, where rates of eclampsia, maternal complications, and maternal mortality remain high primarily due to lack of prenatal care, lack of access to hospital care, lack of resources, and inappropriate diagnosis and management [@ghulmiyyah2012], and over 99% of maternal deaths due to hypertensive disorders of pregnancy occur in low- and middle-income countries with a higher incidence of progression to eclampsia [@atluri2023]. Infants from preeclamptic mothers have significantly higher incidence of prematurity, low birth weight, respiratory distress syndrome, neonatal intensive care unit admissions, and increased perinatal mortality [@karrar2025; @kalambe2024], with mothers diagnosed with preeclampsia/eclampsia being at four times the risk of maternal death compared to mothers without these conditions PLOS.
+
+## Determinants and Predictors of Adverse Maternal Outcomes
+
+### Clinical and Demographic Risk Factors
+
+Multiple studies have identified a constellation of clinical and demographic factors that significantly increase the risk of adverse maternal outcomes in preeclampsia and eclampsia. Advanced maternal age (\>35 years) has consistently emerged as a significant predictor, with studies from China demonstrating that women older than 35 years face increased risks of preeclampsia[@zhang2025; @chai2025]. Similarly, age extremes at both ends of the spectrum present elevated risks, with teenagers showing particularly high prevalence of eclampsia at 29% in Nigerian populations [@okoror2018], while women above 34 years demonstrated a 10.5-fold increased odds of adverse maternal outcomes [@getaneh2021].
+
+Parity status represents another critical determinant, with nulliparous women consistently showing higher susceptibility to hypertensive disorders of pregnancy. The study by [@veronique2022] in Benin identified nulliparity as a significant risk factor, while research from Cameroon reported that 61.7% of severe preeclampsia cases occurred in pauciparous women [@ngowa2015]. The protective effect of multiparity appears to diminish when combined with other risk factors, as demonstrated by Ethiopian studies where parity greater than 4 was associated with an 8.3-fold increased risk of unfavorable perinatal outcomes when severe preeclampsia was present [@melese2019].
+
+Socioeconomic and educational factors profoundly influence maternal outcomes. Women with no formal education or low educational status demonstrated a 4.5-fold increased risk of adverse maternal outcomes compared to those with higher education in Ethiopian referral hospitals [@melesse2025]. Geographic residence also plays a crucial role, with rural residence conferring a 2.1-fold higher risk of adverse outcomes compared to urban dwelling [@melesse2025]. These disparities are further compounded by inadequate prenatal care, which emerged as the strongest independent predictor of eclampsia in Moroccan populations, with an odds ratio of 8.96 [@rebahi2018].
+
+### Medical and Obstetric History
+
+Pre-existing medical conditions substantially elevate the risk of adverse maternal outcomes in preeclampsia. Chronic hypertension, diabetes mellitus, and systemic lupus erythematosus are well-established risk factors incorporated into predictive models [@zhang2025]. The presence of chronic hypertension increases the risk of preeclampsia by threefold or more, while severe anemia (hematocrit \<35%) demonstrated significant association with eclampsia development [@rebahi2018]. Interestingly, even blood group typing has shown relevance, with O blood group independently associated with increased preeclampsia risk in Sudanese populations [@elmugabil2016].
+
+Prior obstetric complications, particularly a history of preeclampsia in previous pregnancies, represent one of the strongest predictors of recurrence and adverse outcomes. Studies from Ethiopia identified previous history of preeclampsia as a significant associated factor [@tesfahun2023], while a history of abortion increased the odds of adverse maternal outcomes by 3.5-fold [@melesse2025]. Multiple pregnancies and assisted reproductive technology also contribute to elevated risk profiles, with twin pregnancies associated with a three- to four-fold increased risk of preeclampsia [@chai2025].
+
+### Laboratory and Clinical Markers at Presentation
+
+The severity of clinical and laboratory abnormalities at presentation strongly correlates with adverse maternal outcomes. Severe hypertension, defined as systolic blood pressure ≥160 mmHg or diastolic blood pressure ≥110 mmHg, represents a critical threshold associated with progression to eclampsia. The study by [@rebahi2018] demonstrated that systolic blood pressure ≥160 mmHg carried a 3.13-fold increased risk of eclampsia, while thrombocytopenia with platelet counts \<50,000/mm³ was associated with a 13.11-fold increased risk. Severe thrombocytopenia (platelet count below 50,000 cells/mm³) emerged as a particularly powerful predictor, with adjusted odds ratios reaching 34.9 for adverse maternal outcomes in eclamptic women [@getaneh2021].
+
+Elevated liver enzymes, particularly aspartate aminotransferase (AST) ≥70 IU/L, independently predicted eclampsia development with an odds ratio of 3.58 [@rebahi2018]. The presence of ELLP syndrome (elevated liver enzymes and low platelet count), an incomplete variant of HELLP syndrome, carried a 5.83-fold increased risk of progression to eclampsia. Renal dysfunction, manifested as serum creatinine \>100 μmol/L, also significantly correlated with adverse outcomes, highlighting the multi-organ nature of severe preeclampsia-eclampsia complications.
+
+### Pregnancy-Specific Factors and Timing
+
+Gestational age at diagnosis and the timing of disease onset significantly influence maternal and fetal outcomes. Early-onset preeclampsia (diagnosed before 34 weeks) carries substantially worse prognosis compared to late-onset disease. In Cameroon, all four neonatal deaths occurred when severe preeclampsia was diagnosed between 28 and 33 weeks of gestation [@ngowa2015]. Studies from China noted that late-onset preeclampsia occurring after 34 weeks presents distinct clinical characteristics and may require different predictive approaches [@zhang2025].
+
+The frequency and severity of seizures in eclampsia directly correlate with maternal outcomes, with women experiencing 10 or more convulsions showing a 4.6-fold increased risk of adverse maternal outcomes [@getaneh2021]. Temperature elevation, even mild pyrexia, proved to be a remarkably strong predictor, with mild pyrexia associated with a 20.4-fold increased risk and moderate pyrexia with a 14.6-fold increased risk of adverse outcomes in eclamptic women.
+
+### Timing of Medical Intervention
+
+The timeliness of medical intervention emerged as a modifiable risk factor strongly associated with outcomes. Studies from Ethiopia demonstrated that delayed administration of magnesium sulfate significantly increased the risk of both adverse maternal outcomes (AOR = 4.9) and unfavorable perinatal outcomes (AOR = 3.8) [@melese2019; @melesse2025]. Booking status, reflecting engagement with antenatal care services, showed the strongest association with outcomes, with unbooked status (lack of antenatal care) conferring a 5.8-fold increased risk of adverse maternal outcomes.
+
+The mode of delivery and gestational weight gain also play significant roles, with cesarean section history and excessive gestational weight gain identified as significant risk factors in Chinese populations[@chai2025]. Pre-pregnancy body mass index (mathbfI), particularly overweight and obesity categories, consistently appeared as a predictor across multiple studies from different geographic regions[@chai2025; @zhang2025; @antwi2017].
+
+### Gaps in Early Detection and Risk Stratification
+
+Despite the well-characterized risk factors, significant gaps remain in early detection and risk stratification, particularly in low- and middle-income countries. The study by Ukah et al. (2017) found that while the fullPIERS model had good discrimination when externally validated in low- and middle-income countries, calibration was poor, suggesting that models developed in high-resource settings may not perform optimally when applied to different populations.
+
+The lack of accessible, affordable biomarkers for early prediction remains a critical limitation in resource-constrained settings. While angiogenic markers such as soluble fms-like tyrosine kinase-1 (sFlt-1) and placental growth factor (PlGF) show promise in high-income countries, their implementation in low-resource settings is hindered by cost and infrastructure requirements. Many studies from developing countries rely solely on clinical and demographic variables, potentially missing opportunities for earlier intervention.
+
+Furthermore, risk stratification tools that work well in one population may not be applicable in others due to differences in baseline risk factors, healthcare access, and disease presentation patterns. The study by [@melesse2025] highlighted that 37.7% of women with severe preeclampsia and eclampsia experienced adverse maternal outcomes in Ethiopian referral hospitals, suggesting that current risk stratification may not adequately identify high-risk women in these settings. The high case fatality rate of 15.96% in Nigerian populations ( [@okoror2018] ) compared to much lower rates in high-income countries underscores the need for context-specific prediction models.
+
+Another significant gap is the limited integration of temporal factors and disease progression patterns into risk prediction. Most models provide static risk assessments at a single time point, failing to account for the dynamic nature of preeclampsia progression. The timing of drug administration and the interval between diagnosis and delivery are critical determinants of outcomes, yet few predictive models incorporate these temporal elements. Additionally, the interaction effects between multiple risk factors are poorly characterized, with most studies reporting independent associations without examining how risk factors compound or modify each other's effects.
+
+## Predictive Modeling in Maternal Health
+
+### Traditional Statistical Approaches
+
+Logistic regression has been the cornerstone of predictive modeling in maternal health for decades, serving as the standard approach for predicting binary outcomes such as the presence or absence of preeclampsia and its complications. Multiple studies from the reviewed literature employed logistic regression as their primary analytical method, including research from Benin [@veronique2022] , Ethiopia ( [@tesfahun2023]; [@melesse2025]; [@melese2019]; [@getaneh2021] ), Sudan ( [@elmugabil2016]), China ([@chai2025]), Morocco ([@rebahi2018]), and Ghana ([@antwi2017]). The widespread adoption of logistic regression stems from its interpretability, as odds ratios directly quantify the association between risk factors and outcomes, facilitating clinical understanding and communication.
+
+The performance of logistic regression models varies considerably based on the predictors included and the population studied. In the prediction of late-onset preeclampsia, [@zhang2025] reported that a logistic regression model using only general information and risk factors achieved a detection rate of 19.1% with a false positive rate of 0.4%. When expanded to include 15 factors encompassing general information, risk factors, and laboratory indicators, the detection rate improved to 27.3%, though the false positive rate increased to 0.7%, and the area under the ROC curve (AUC) reached 0.877. For gestational hypertension prediction in Ghana, [@antwi2017] developed a logistic regression model incorporating diastolic blood pressure, family history of hypertension, history of gestational hypertension in previous pregnancy, parity, height, and weight, achieving a c-statistic of 0.70 in the development cohort and 0.68 in the validation cohort, with good calibration in both populations.
+
+Traditional multivariate regression approaches have also been employed for identifying factors associated with preeclampsia and adverse outcomes. [@ormesher2023] utilized equality of proportions tests, chi-square tests, and multivariable regression in examining preeclampsia prevalence in women with pre-existing cardiomyopathy across 12 hospitals in the UK and one in Australia. These conventional statistical methods provide robust frameworks for hypothesis testing and factor identification, though they may not capture complex non-linear relationships or high-dimensional interactions between variables.
+
+Modified Poisson regression and joinpoint regression analysis have been applied to assess temporal trends and prevalence patterns. [@wang2025] employed these methods to analyze trends and adverse pregnancy outcomes associated with preeclampsia in a multi-center cross-sectional study in Hebei, China, demonstrating the utility of traditional statistical methods in epidemiological research. The interpretability and established theoretical foundation of these traditional approaches make them particularly valuable in clinical settings where understanding the relationship between specific risk factors and outcomes is paramount.
+
+### Machine Learning Methods
+
+Machine learning (ML) algorithms have increasingly been applied to predict preeclampsia and adverse maternal outcomes, offering potential advantages over traditional statistical methods in handling complex, high-dimensional data and capturing non-linear relationships. The literature reveals a diverse array of ML approaches, from ensemble methods to neural networks, each with distinct characteristics and performance profiles.
+
+Support Vector Machines (SVM) have demonstrated strong predictive capabilities in preeclampsia prediction. [@zhang2025] reported that an SVM model using only general information and risk factors achieved a 27.3% detection rate with a low false positive rate of 0.0%. After incorporating all laboratory indicators, the detection rate improved significantly to 54.5%, though the false positive rate increased to 7.7%, with an AUC of 0.839. SVMs excel at finding optimal decision boundaries in high-dimensional spaces and can effectively handle both linear and non-linear classification problems through kernel functions.
+
+Extreme Gradient Boosting (XGBoost) represents another powerful ensemble learning method that has shown excellent performance in maternal health prediction. In the study by [@zhang2025], an XGBoost model achieved a 31.6% detection rate with a 1.5% false positive rate when using only general information and risk factors. After including laboratory indicators, the detection rate increased to 52.6% while maintaining a low false positive rate of 0.7%, with an AUC of 0.842. XGBoost's ability to handle missing data, reduce overfitting through regularization, and provide feature importance rankings makes it particularly suitable for clinical prediction tasks.
+
+The PIERS-ML model, developed by [@montgomery-csobán2024], represents a sophisticated machine learning application specifically designed for maternal risk assessment. This model improved identification of women with preeclampsia who are at lowest and greatest risk of severe adverse maternal outcomes within 2 days of assessment, supporting accurate guidance for women, families, and maternity care providers. The machine learning-based approach demonstrated superior performance compared to traditional clinical scoring systems.
+
+Random Forest algorithms (RF), though less prominently featured in the reviewed African studies, have been extensively discussed in the broader literature as effective ensemble methods that combine multiple decision trees to improve prediction accuracy and reduce overfitting. A systematic review by [@ranjbar2024] of machine learning models for predicting preeclampsia found that random forest consistently demonstrated superior predictive accuracy alongside XGBoost and neural networks. The interpretability challenges associated with random forest models can be partially addressed through feature importance measures, though they remain less transparent than logistic regression.
+
+Recent advances have explored ensemble techniques that combine multiple algorithms to leverage their respective strengths ([@li2024], for instance). [@schmidt2022] demonstrated that machine-learning-based algorithms improved prediction of preeclampsia-associated adverse outcomes compared to current clinical standard techniques. The study employed real-world data from 1,647 women, incorporating both conventional clinical data and novel biomarkers such as sFlt-1 and PlGF. \[ @torres-torres2024\] developed a machine learning approach for PE prediction in a middle-income country (Mexico), using maternal characteristics and locally derived multiples of the median (MoM) for mean arterial pressure (MAP), uterine artery pulsatility index (UtA-PI), and placental growth factor (PlGF), demonstrating that ML models can be efficiently adapted to resource-limited settings.
+
+### Reported Performance and Limitations
+
+The performance of predictive models varies substantially based on the algorithms employed, features included, and populations studied. A systematic review by [@malik2024] examining ML approaches for preeclampsia prediction found that ML algorithms such as XGBoost, random forest, and neural networks consistently demonstrated superior predictive accuracy compared to traditional statistical methods. However, the review also highlighted significant methodological concerns, noting that most studies were retrospective cohort designs with potential selection bias.
+
+In the fullPIERS model validation study in low- and middle-income countries, [@ukah2017] reported a good AUC of 0.77 (95% CI 0.72-0.82), but with poor calibration (p-value \<0.001 for the Hosmer-Lemeshow goodness-of-fit test). Performance as a rule-in tool was moderate, with a likelihood ratio of 5.9 (95% CI 4.23-8.35) for women with ≥30% predicted probability of an adverse outcome. This finding underscores a critical limitation: models developed and validated in high-resource settings may not maintain their discriminative ability or calibration when applied to different healthcare contexts, particularly in low- and middle-income countries.
+
+The trade-off between model complexity and interpretability represents a fundamental limitation in machine learning applications for maternal health. While complex models such as deep neural networks and ensemble methods may achieve marginally better discrimination, their "black box" nature poses challenges for clinical adoption. [@malik2024] emphasized that non-interpretable ML models may not find clinical application on ethical grounds, suggesting that the future of preeclampsia prediction using ML lies in balancing model performance with interpretability. This tension is particularly relevant in resource-limited settings where healthcare providers may have limited training in interpreting complex algorithmic outputs.
+
+Data quality and availability pose significant constraints, especially in low-resource settings. Many of the reviewed studies relied on retrospective chart reviews with missing data, potentially biasing model performance estimates. The systematic review by [@ranjbar2024] noted that only two of four included studies were at low risk of bias, with the remainder having low to moderate risk. Class imbalance, where adverse outcomes are relatively rare compared to normal outcomes, presents another challenge that can inflate accuracy metrics while masking poor performance in detecting the minority class.
+
+Feature selection and the availability of predictors represent practical limitations. While studies from high-income countries increasingly incorporate biomarkers such as sFlt-1 and PlGF, achieving AUCs exceeding 0.85, these markers are often unavailable in resource-constrained settings. Models relying solely on clinical and demographic variables typically achieve more modest performance, with AUCs in the 0.70-0.80 range ([@antwi2017]). This disparity highlights the need for models specifically designed for resource-limited contexts that can achieve acceptable performance using readily available predictors.
+
+### The Importance of Model Generalizability
+
+Model generalizability, the ability of a prediction model to maintain acceptable performance when applied to populations different from those used in model development, is critical for clinical utility but remains poorly characterized in maternal health prediction, especially in low-resource settings.
+
+Several factors threaten model generalizability. Population differences in baseline risk factor distributions, genetic backgrounds, and disease presentation patterns can substantially affect model performance. For example, the prevalence and severity of anemia, infectious diseases, nutritional status, and other comorbidities differ markedly between high-income and low-income settings, potentially limiting the applicability of models developed in one context to another. The fullPIERS model validation ([@ukah2017]) demonstrated this challenge, showing good discrimination but poor calibration when applied to low- and middle-income countries, suggesting that while the model could rank patients by risk, the absolute predicted probabilities did not align with observed event rates.
+
+Healthcare system differences profoundly influence disease presentation and outcomes. In high-resource settings, women typically receive regular antenatal care throughout pregnancy, enabling early detection and management of hypertensive disorders. In contrast, many women in low-resource settings present late in pregnancy or only when severe symptoms develop, as evidenced by the high proportion of unbooked cases in Nigerian ([@okoror2018]) and Ethiopian ([@melesse2025]) studies. Models developed to predict complications in women under regular surveillance may perform poorly when applied to women presenting with advanced disease.
+
+Measurement and documentation differences between settings can affect model performance even when the underlying relationships between predictors and outcomes are similar. Variations in laboratory equipment, measurement protocols, threshold definitions, and documentation practices can introduce systematic differences that degrade model performance. For example, proteinuria assessment methods vary widely, from simple dipstick testing to 24-hour urine collection to protein-creatinine ratios, each with different sensitivity and specificity characteristics.
+
+Treatment and management protocol differences create additional generalizability challenges. Interventions such as magnesium sulfate for seizure prophylaxis, antihypertensive medications, and timing of delivery vary across settings and over time, potentially altering the relationship between predictors measured at assessment and subsequent outcomes. Models that implicitly encode assumptions about treatment protocols may fail when applied in settings with different management approaches.
+
+Strategies to enhance generalizability include: (1) developing models using data from diverse settings and populations; (2) focusing on biological and clinical factors likely to be consistent across contexts rather than setting-specific variables; (3) using simpler models that are less prone to overfitting and more robust to population differences; (4) recalibrating models for new settings while maintaining discrimination; and (5) conducting extensive external validation before clinical implementation. The lack of multi-center collaborative studies in maternal health prediction, particularly involving institutions from multiple low- and middle-income countries, limits opportunities to develop and validate more generalizable models.
+
+The ultimate test of model generalizability is implementation research that examines model performance in actual clinical decision-making contexts, rather than retrospective validation. Such studies assess not only statistical performance metrics but also clinical utility, cost-effectiveness, acceptability to healthcare providers and patients, and impact on outcomes. The absence of implementation studies in the reviewed literature represents a critical gap, as statistically validated models may encounter unforeseen challenges when deployed in real clinical workflows.
+
+## Summary and gaps
+
+The existing literature reveals well-established clinical, demographic, and biological risk factors for adverse maternal outcomes in preeclampsia and eclampsia, including advanced maternal age, nulliparity, chronic hypertension, inadequate prenatal care, and severe laboratory abnormalities at presentation. While machine learning approaches have demonstrated superior predictive performance compared to traditional statistical methods in high-income settings, significant gaps remain particularly relevant to low- and middle-income countries. First, there is a critical scarcity of locally developed and validated prediction models for sub-Saharan African populations, with most existing models derived from high-resource settings showing poor calibration when externally validated in different contexts[@kleinrouweler2014]. Second, the majority of studies from African settings are retrospective, hospital-based, and focus primarily on identifying risk factors rather than developing and prospectively validating predictive algorithms. Third, current models often rely on expensive biomarkers (such as sFlt-1 and PlGF) that are unavailable in resource-limited settings, limiting their practical applicability. Fourth, there is a notable absence of implementation research examining how prediction models can be feasibly integrated into clinical workflows in low-resource contexts, and how such tools impact clinical decision-making and maternal outcomes. Finally, the dynamic nature of preeclampsia progression remains inadequately captured in static risk assessment models, with limited research on temporal factors and disease evolution patterns. These gaps underscore the urgent need for developing context-specific, clinically implementable prediction models using readily available predictors, with rigorous external validation in diverse African healthcare settings to improve early detection and risk stratification for adverse maternal outcomes.
+
+\newpage
+
+# Chapter 3: Methodology {#methodology}
+
+## Sample Size Determination and variables {#sec-sample-size}
+
+From June 2018 to April 2025, there were 2,498 cases of severe preeclampsia or eclampsia recorded in this hospital. The sample size was determined using the formula for estimating a single population proportion with finite population correction.
+
+### Sample Size
+
+For a finite population, the required sample size is calculated using the following formula [@cochran1977sampling; @daniel1999biostatistics]:
+
+$$
+n_0 = \frac{Z^2 \times p \times (1-p)}{d^2}
+$$ {#eq-sample-initial}
+
+where:
+
+-   $n_0$ = initial sample size (assuming infinite population)
+-   $Z$ = Z-score corresponding to the desired confidence level
+-   $p$ = estimated proportion of the population
+-   $d$ = desired precision (margin of error)
+
+Since the population size ($N$) is finite and known, the finite population correction (FPC) is applied [@cochran1977sampling]:
+
+$$
+n = \frac{n_0 \times N}{n_0 + (N - 1)}
+$$ {#eq-sample-fpc}
+
+where:
+
+-   $n$ = adjusted sample size for finite population
+-   $N$ = total population size
+
+After computation, the total sample size needed is 334. However, for the development of a robust prediction model for delivery complications, a larger sample size was required. Following the recommendations for prediction model development [@peduzzi1996simulation; @vittinghoff2007relaxing], which suggest a minimum of 10 events per predictor variable (EPV), and accounting for potential missing data and the need for model validation, the final sample size was set at 748 cases.
+
+This represents approximately 29.94% of the total population and provides adequate statistical power for. @tbl-sample-summary presents a summary of the sample size determination parameters and results.
+
+| Parameter                      | Value       |
+|--------------------------------|-------------|
+| Total Population (N)           | 2,498 cases |
+| Confidence Level               | 95%         |
+| Margin of Error (d)            | 5%          |
+| Proportion (p)                 | 0.50        |
+| Z-score                        | 1.96        |
+| Initial Sample Size (infinite) | 385         |
+| Adjusted Sample Size (FPC)     | 334         |
+| **Actual Sample Used**         | **748**     |
+| **Sampling Fraction**          | **29.94%**  |
+
+: Sample size determination parameters and results {#tbl-sample-summary}
+
+### Study variables
+
+The aim was to gather a wide range of variables generally available, that could potentially impact the outcomes of pregnancies affected by severe preeclampsia or eclampsia. The variables we focused on were grouped into four categories: DEMOGRAPHICS & PREGNANCY CHARACTERISTICS, CLINICAL MEASURES, INTERVENTIONS DURING ADMISSION, and PREGNANCY OUTCOMES. These categories were selected based on the framework outlined by [@zhang2025; @ukah2017; @paul2019; @kokori2024; @ormesher2023] , which emphasizes key factors that could influence maternal health in such conditions.
+
+The table below summarizes the variables to be collected across the four categories, detailing both the names and definitions of each variable, which provide insights into the potential factors that may affect the outcomes for pregnant women diagnosed with preeclampsia or eclampsia.
+
+| **Variable** | **Definition** |
+|------------------------------------|------------------------------------|
+| **DEMOGRAPHICS & PREGNANCY CHARACTERISTICS** |  |
+| AGE | Patient age in years |
+| Multiple pregnancy | Whether the pregnancy is multiple (Yes/No) |
+| PARITY | Parity ≥1 |
+| GA | Gestational age at admission for delivery (days) |
+| REFERRED | Referred from another hospital? (YES/NO) |
+| **CLINICAL MEASURES** |  |
+| BLOOD | Blood group |
+| RHESUS | Rhesus factor |
+| SYSTOLIC | Systolic blood pressure at admission for delivery, within 24 h (mmHg) |
+| DIASTOLIC | Diastolic blood pressure at admission for delivery, within 24 h (mmHg) |
+| TEMPERATURE | Body temperature at admission for delivery |
+| PULSE | Pulse rate per minute |
+| PLATELET | Platelet count (g/l) |
+| **INTERVENTIONS DURING ADMISSION** |  |
+| MgSO4 | MgSO4 administered (YES/NO) |
+| LOXEN | Nicardipine administered (Loxen) (YES/NO) |
+| ALDOMET | Antihypertensive drug (ALDOMET) (YES/NO) |
+| CESAREAN | Was the delivery by cesarean section? (YES/NO) |
+| **PREGNANCY OUTCOMES** |  |
+| NCHILDREN | Number of children |
+| IDEATH | Infant death (before or after discharge) |
+| MDEATH | Maternal death (YES=1/NO=0) |
+| MCOMPLICATIONS | Maternal complications (YES=1/NO=0) |
+
+: Variable definition{#tbl-variables}
+
+## Modeling {#mode}
+
+### Overview of the Modeling Strategy
+
+@fig-workflow illustrates the analytical workflow for this study. Starting with 1141 cases, data cleaning and encoding produced a usable dataset of 748 cases with 21 variables, which was split into training (80%) and test (20%) sets. To address class imbalance, four augmentation strategies were applied to the training set (KDE and Copula at 100% and 200%), creating five datasets including the original. Ten predictive models, four statistical (Logistic Regression, Ridge, LogitBoost, Bayesian LR) and six machine learning (XGBoost, GBM, Random Forest, SVM radial/polynomial, ANN), were trained on each dataset, generating 50 configurations. All models were evaluated on the fixed test set using seven performance metrics. Comparative analysis included Mann-Whitney U tests for statistical significance, composite performance indices for model ranking, and sensitivity analysis for robustness assessment.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Workflow process"
+#| fig-height: 11
+#| fig-width: 14
+#| label: fig-workflow
+
+library(DiagrammeR)
+
+grViz("
+digraph workflow {
+  # Graph attributes
+  graph [rankdir=TB, bgcolor='white', fontname='Arial', splines=ortho, nodesep=0.5, ranksep=0.6]
+  
+  # Node styling
+  node [shape=box, style='rounded,filled', fontname='Arial', fontsize=12]
+  edge [fontname='Arial', fontsize=10, color='#424242']
+  
+  # ========== DATA PREPARATION ==========
+  raw [label='Raw Data\n(1141 cases)', fillcolor='#E3F2FD', shape=cylinder, width=1.5]
+  clean [label='Data Cleaning & Encoding', fillcolor='#FFF9C4', width=2]
+  usable [label='Usable Dataset\n(748 cases, 21 variables)', fillcolor='#C8E6C9', penwidth=2, width=2]
+  
+  # ========== SPLIT ==========
+  train [label='Training Set (80%)\n598 cases', fillcolor='#BBDEFB', penwidth=2, width=2]
+  test [label='Test Set (20%)\n150 cases\n[FIXED]', fillcolor='#FFCCBC', penwidth=2, width=2]
+  
+  # ========== AUGMENTATION ==========
+  no_aug [label='No Augmentation', fillcolor='#F5F5F5', width=1.8]
+  kde100 [label='KDE 100%', fillcolor='#C8E6C9', width=1.8]
+  cop100 [label='Copula 100%', fillcolor='#C8E6C9', width=1.8]
+  kde200 [label='KDE 200%', fillcolor='#B2DFDB', width=1.8]
+  cop200 [label='Copula 200%', fillcolor='#B2DFDB', width=1.8]
+  
+  # ========== MODELS ==========
+  models [label='10 Predictive Models\n\nStatistical (4):\n• Logistic Regression\n• Ridge • LogitBoost • Bayesian LR\n\nMachine Learning (6):\n• XGBoost • GBM • Random Forest\n• SVM (Radial & Polynomial) • ANN', 
+          fillcolor='#E1BEE7', penwidth=2, width=3.5, height=1.5]
+  
+  # ========== EVALUATION ==========
+  eval [label='Performance Evaluation\nAUC • Accuracy • Sensitivity\nPPV • NPV • F1-Score', 
+        fillcolor='#FFECB3', shape=parallelogram, width=3, penwidth=2]
+  
+  # ========== ANALYSIS ==========
+  compare [label='Comparative Analysis\n(5 datasets × 10 models = 50 configurations)\n\n• Statistical vs ML performance\n• Augmentation methods comparison\n• Mann-Whitney U tests', 
+           fillcolor='#B2DFDB', width=3.5, penwidth=2]
+  
+  final [label='Best Model & Recommendations', fillcolor='#A5D6A7', penwidth=3, shape=box, width=3]
+  
+  # ========== CONNECTIONS ==========
+  raw -> clean -> usable
+  usable -> train
+  usable -> test
+  
+  train -> no_aug
+  train -> kde100
+  train -> cop100
+  train -> kde200
+  train -> cop200
+  
+  no_aug -> models
+  kde100 -> models
+  cop100 -> models
+  kde200 -> models
+  cop200 -> models
+  
+  models -> eval
+  test -> eval [label='  Evaluate on\n  fixed test set', fontsize=9]
+  
+  eval -> compare
+  compare -> final
+  
+  # Invisible edges for layout
+  {rank=same; no_aug; kde100; cop100; kde200; cop200}
+}
+")
+```
+
+### Data Preprocessing
+
+Proper data preprocessing is essential to ensure the accuracy and robustness of predictive models. In this study, we applied a systematic preprocessing pipeline to prepare the dataset prior to model training and evaluation. The steps include handling missing values, encoding categorical variables, feature scaling, and splitting the dataset into training and testing subsets.
+
+#### Handling Missing Values
+
+As the data were collected in a real-world hospital setting, some missing values were expected. The strategy for handling missing data depended on the type and proportion of missingness:
+
+-   **For numerical variables**, if the proportion of missing values was less than 10%, imputation was performed using the median value to avoid the influence of outliers.
+
+-   **For categorical variables**, the most frequent category (mode) was used for imputation.
+
+Variables with a high proportion of missing data (e.g., more than 30%) were excluded from the modeling process due to potential bias and unreliability.
+
+All imputation procedures were performed on the training data and then applied to the testing data to avoid data leakage.
+
+#### Feature Scaling
+
+Feature scaling was applied to normalize the range of the input variables, which is crucial for distance-based models such as SVM. All continuous variables (e.g., blood pressure, heart rate, age) were scaled using z-score standardization, defined as:
+
+```{=latex}
+\begin{equation}
+X_{\text{scaled}} = \frac{X - \mu}{\sigma}
+\label{eq:scale}
+\end{equation}
+```
+
+where $\mu$ and $\sigma$ are the mean and standard deviation of the variable, respectively, computed on the training set. This transformation ensures that all features contribute equally to the model, especially those involving geometric interpretations such as SVM.
+
+#### Data Splitting
+
+The final dataset was randomly partitioned into two sets:
+
+-   **Training set** (80%): Used to train the models and perform cross-validation for hyperparameter tuning.
+-   **Testing set** (20%): Held out to evaluate the final model's performance and generalizability.
+
+To ensure reproducibility and maintain class balance between the outcome groups, the split was performed using stratified sampling based on the outcome variable (presence or absence of complications).
+
+### Statistical models
+
+#### Rationale for Logistic Regression Approaches
+
+Logistic regression remains the most widely used statistical method for predicting binary maternal outcomes in obstetric research due to its interpretability, computational efficiency, and ability to provide probabilistic predictions [@jhee2019a]. For severe preeclampsia and eclampsia prediction, logistic regression models have demonstrated consistent performance across diverse clinical settings [@ukah2017; @antwi2017]. Given the clinical need for transparent, interpretable risk prediction tools in maternal health, we employed four logistic regression variants to establish benchmark performance before comparing with machine learning approaches.
+
+#### Standard Logistic Regression
+
+The standard logistic regression model estimates the probability of maternal complications as a function of predictor variables using the logit link function [@hosmer2013]:
+
+```{=latex}
+\begin{equation}
+\log\left(\frac{p_i}{1-p_i}\right) = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip}
+\end{equation}
+```
+
+where $p_i = P(Y_i = 1 | \mathbf{x}_i)$ represents the probability of maternal complications for patient $i$, $\mathbf{x}_i = (x_{i1}, x_{i2}, \ldots, x_{ip})$ is the vector of predictor variables, and $\mathbf{\beta} = (\beta_0, \beta_1, \ldots, \beta_p)$ represents the regression coefficients [@hosmer2013].
+
+The model was fitted using maximum likelihood estimation (MLE) with all available predictors. Statistical significance of individual predictors was assessed at $\alpha = 0.05$ using Wald tests. Predictions were generated using:
+
+```{=latex}
+\begin{equation}
+\hat{p}_i = \frac{\exp(\hat{\beta}_0 + \hat{\beta}_1 x_{i1} + \cdots + \hat{\beta}_p x_{ip})}{1 + \exp(\hat{\beta}_0 + \hat{\beta}_1 x_{i1} + \cdots + \hat{\beta}_p x_{ip})}
+\end{equation}
+```
+
+with classification threshold set at 0.5.
+
+#### Ridge Regression (L2 Penalized Logistic Regression)
+
+To address potential multicollinearity and overfitting in the presence of correlated clinical predictors, we implemented ridge regression, which adds an L2 penalty term to the log-likelihood function [@hoerl1970; @friedman2010]:
+
+```{=latex}
+\begin{equation}
+\hat{\mathbf{\beta}}_{\text{ridge}} = \underset{\mathbf{\beta}}{\arg\max} \left\{ \ell(\mathbf{\beta}) - \lambda \sum_{j=1}^{p} \beta_j^2 \right\}
+\end{equation}
+```
+
+where $\ell(\mathbf{\beta})$ is the log-likelihood function, and $\lambda \geq 0$ is the regularization parameter controlling the shrinkage intensity [@friedman2010].
+
+The optimal $\lambda$ was selected via 10-fold cross-validation by maximizing the area under the ROC curve (AUC), testing 60 values logarithmically spaced between $10^{-6}$ and $10^{10}$. Ridge regression shrinks coefficients toward zero without performing variable selection, which is particularly advantageous when all predictors may contribute clinically meaningful information [@hastie2017].
+
+#### Bayesian Logistic Regression
+
+Bayesian logistic regression incorporates prior distributions on regression coefficients, providing automatic regularization and improved stability in small sample scenarios [@gelman2008] . We employed weakly informative Cauchy priors with scale parameter 2.5 for all coefficients:
+
+```{=latex}
+\begin{equation}
+\beta_j \sim \text{Cauchy}(0, 2.5), \quad j = 1, \ldots, p
+\end{equation}
+```
+
+The posterior distribution was approximated using the Laplace approximation method as implemented in the `bayesglm` function from the `arm` package . This approach provides more conservative coefficient estimates compared to maximum likelihood, reducing the risk of overfitting while maintaining interpretability [@gelman2008] .
+
+Predictions were obtained by integrating over the posterior distribution:
+
+```{=latex}
+\begin{equation}
+P(Y = 1 | \mathbf{x}, \mathcal{D}) = \int P(Y = 1 | \mathbf{x}, \mathbf{\beta}) \, p(\mathbf{\beta} | \mathcal{D}) \, d\mathbf{\beta}
+\end{equation}
+```
+
+where $\mathcal{D}$ represents the training data.
+
+#### LogitBoost
+
+LogitBoost extends logistic regression through additive logistic modeling with adaptive boosting [@friedman2000]. The algorithm iteratively fits weak learners (decision stumps) to weighted versions of the data, minimizing the logistic loss function:
+
+```{=latex}
+\begin{equation}
+F(\mathbf{x}) = \sum_{m=1}^{M} f_m(\mathbf{x})
+\end{equation}
+```
+
+where $f_m(\mathbf{x})$ represents the $m$-th weak learner, and $M$ is the total number of boosting iterations [@friedman2000].
+
+At each iteration $m$, LogitBoost updates working responses:
+
+```{=latex}
+\begin{equation}
+z_i^{(m)} = \frac{y_i - p_i^{(m-1)}}{p_i^{(m-1)}(1 - p_i^{(m-1)})}
+\end{equation}
+```
+
+where $y_i \in \{0,1\}$ is the binary outcome and $p_i^{(m-1)}$ is the predicted probability from the previous iteration [@friedman2000].
+
+The number of boosting iterations ($M$) was optimized via 10-fold cross-validation, testing values $M \in \{11, 21, 31, 41, 51, 61, 71\}$ and selecting the value maximizing AUC. LogitBoost has demonstrated strong performance in medical prediction tasks by automatically capturing non-linear relationships and interactions while maintaining the logistic framework [@mease2008].
+
+### Machine Learning Models {#machine-learning-models}
+
+To complement the statistical approaches and explore the potential of non-linear modeling techniques, we implemented six machine learning algorithms representing diverse paradigms: ensemble methods (XGBoost, GBM, Random Forest), support vector machines (SVM with radial and polynomial kernels), and deep learning (Artificial Neural Networks). These methods were selected based on their demonstrated success in medical prediction tasks and their ability to capture complex, non-linear relationships between predictors and outcomes [@hastie2009elements; @james2013introduction]. [@kovacheva2024; @tiruneh2024; @jhee2019; @li2024; @bertini2022; @liu2022; @ansbacher-feldman2022; @maric2020; @fernández2018a] are some of the work on preeclampsia that used thoses ML models
+
+All machine learning models were implemented in R version 4.4.2 using the `caret` package [@kuhn] for unified model training and hyperparameter tuning. Hyperparameters were optimized using 10-fold cross-validation with AUC-ROC as the selection criterion. @tbl-parameters summarizes the tuning parameters explored for each algorithm.
+
+#### Extreme Gradient Boosting (XGBoost) {#xgboost}
+
+XGBoost is an optimized implementation of gradient boosting that builds an ensemble of decision trees sequentially, where each new tree corrects the errors of previous trees [@chen2016xgboost]. The algorithm includes built-in regularization to prevent overfitting and can handle missing values automatically, making it particularly suitable for real-world clinical data.
+
+The objective function optimized by XGBoost at iteration $t$ is:
+
+$$
+\mathcal{L}^{(t)} = \sum_{i=1}^{n} l(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)) + \Omega(f_t)
+$$ {#eq-xgboost-obj}
+
+where $l$ is a differentiable convex loss function, $\hat{y}_i^{(t-1)}$ is the prediction at iteration $t-1$, $f_t$ is the new tree being added, and $\Omega(f_t)$ is the regularization term defined as:
+
+$$
+\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2
+$$ {#eq-xgboost-reg}
+
+where $T$ is the number of leaves, $w_j$ is the weight of leaf $j$, $\gamma$ controls tree complexity, and $\lambda$ is the L2 regularization parameter [@chen2016xgboost].
+
+The hyperparameters optimized are: number of boosting rounds (`nrounds`), maximum tree depth (`max_depth`), learning rate (`eta`), minimum loss reduction (`gamma`), subsample ratio of training instances (`subsample`), and subsample ratio of features (`colsample_bytree`). Specific ranges tested are provided in @tbl-parameters.
+
+#### Gradient Boosting Machine (GBM) {#gbm}
+
+Gradient Boosting Machine is an ensemble technique that sequentially adds weak learners (decision trees) to the model, with each new tree fitting the residuals of the current ensemble [@friedman2001]. Unlike XGBoost, standard GBM uses a more traditional gradient descent approach and provides interpretable feature importance measures.
+
+The model builds an additive expansion of the form:
+
+$$
+F_M(x) = \sum_{m=0}^{M} \beta_m h_m(x)
+$$ {#eq-gbm-ensemble}
+
+where $h_m(x)$ are basis functions (decision trees), $\beta_m$ are expansion coefficients, and $M$ is the number of boosting iterations. At each iteration $m$, a new tree is fit to the negative gradient (pseudo-residuals):
+
+$$
+r_{im} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F(x)=F_{m-1}(x)}
+$$ {#eq-gbm-gradient}
+
+The model is then updated as $F_m(x) = F_{m-1}(x) + \nu h_m(x)$, where $\nu$ is the learning rate (shrinkage parameter) [@friedman2001].
+
+GBM serves as a useful comparison to XGBoost, representing a more established implementation of gradient boosting. It has demonstrated robust performance in medical prediction with structured data [@eberhard2025; @li2021].
+
+The hyperparameters optimized are: number of trees (`n.trees`), interaction depth controlling tree complexity (`interaction.depth`), learning rate (`shrinkage`), and minimum number of observations in terminal nodes (`n.minobsinnode`). See @tbl-parameters for tested values.
+
+#### Random Forest {#random-forest}
+
+Random Forest is an ensemble method that combines multiple decision trees trained on bootstrap samples of the data, with each split considering only a random subset of features [@breiman2001random]. The final prediction is determined by majority voting across all trees, which reduces variance and improves generalization.
+
+For classification, the Random Forest prediction is obtained by majority voting:
+
+$$
+\hat{C}_{rf}(x) = \text{majority vote} \{C_b(x)\}_{b=1}^{B}
+$$ {#eq-rf-classification}
+
+where $C_b(x)$ is the class prediction from the $b$-th tree and $B$ is the total number of trees. For regression, predictions are averaged:
+
+$$
+\hat{f}_{rf}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)
+$$ {#eq-rf-regression}
+
+where $T_b(x)$ is the prediction from the $b$-th tree. At each split, only $m$ randomly selected features from the total $p$ features are considered, where typically $m \approx \sqrt{p}$ for classification [@breiman2001random].
+
+The hyperparameters optimized are: number of trees (`ntree` = 500, fixed), number of variables randomly sampled at each split (`mtry`), and minimum node size (`nodesize`). See @tbl-parameters.
+
+#### Support Vector Machine (SVM) {#svm}
+Support Vector Machines find the optimal decision boundary (hyperplane) that maximally separates classes while allowing for some misclassification through a cost parameter [@cortes1995support]. For non-linearly separable data, SVM uses kernel functions to transform the feature space, enabling complex decision boundaries.
+
+The SVM optimization problem seeks to minimize:
+
+$$
+\min_{w,b,\xi} \frac{1}{2}\|w\|^2 + C\sum_{i=1}^{n}\xi_i
+$$ {#eq-svm-primal}
+
+subject to $y_i(w^T\phi(x_i) + b) \geq 1 - \xi_i$ and $\xi_i \geq 0$, where $w$ is the weight vector, $b$ is the bias, $\xi_i$ are slack variables allowing misclassification, $C$ is the regularization parameter, and $\phi(x_i)$ is the kernel mapping [@cortes1995support].
+
+We implemented two kernel variants with distinct characteristics:
+
+-   **Radial Basis Function (RBF) kernel**: Creates smooth, non-linear decision boundaries and is effective when the relationship between predictors and outcome is complex but continuous. The RBF kernel is defined as:
+
+$$
+K(x_i, x_j) = \exp(-\sigma\|x_i - x_j\|^2)
+$$ {#eq-svm-rbf}
+
+where $\sigma$ controls the kernel bandwidth [@scholkopf2002learning].
+
+-   **Polynomial kernel**: Captures explicit polynomial interactions between features, useful when specific feature combinations are clinically relevant. The polynomial kernel is defined as:
+
+$$
+K(x_i, x_j) = (\text{scale} \cdot x_i^T x_j + \text{offset})^{\text{degree}}
+$$ {#eq-svm-poly}
+
+where the degree parameter controls the complexity of these interactions [@scholkopf2002learning].
+
+The hyperparameters optimized are: For both kernels, the regularization parameter (`C`) was tuned to control the trade-off between margin maximization and training error. For RBF, the kernel bandwidth (`sigma`) was optimized. For polynomial kernel, the degree and scale parameters were tuned. See @tbl-parameters for ranges.
+
+#### Artificial Neural Network (ANN) {#ann}
+Artificial Neural Networks process information through interconnected layers of nodes (neurons), with each connection having an adjustable weight [@bishop2006pattern]. We implemented a single-hidden-layer feed-forward network, where information flows from input features through one hidden layer to the output prediction.
+
+For a network with one hidden layer, the output is computed as:
+
+$$
+y = f_o\left(\sum_{j=1}^{H} w_j^{(2)} \cdot f_h\left(\sum_{i=1}^{I} w_{ij}^{(1)} x_i + b_j^{(1)}\right) + b^{(2)}\right)
+$$ {#eq-ann-forward}
+
+where $x_i$ are the input features ($i = 1, \ldots, I$), $H$ is the number of hidden neurons, $w_{ij}^{(1)}$ are weights from input to hidden layer, $w_j^{(2)}$ are weights from hidden to output layer, $b_j^{(1)}$ and $b^{(2)}$ are bias terms, and $f_h$ and $f_o$ are activation functions for hidden and output layers, respectively [@bishop2006pattern].
+
+The network is trained by minimizing a cost function with weight decay regularization:
+
+$$
+E = E_D + \lambda E_W = \sum_{n=1}^{N} L(y_n, t_n) + \lambda \sum_{w} w^2
+$$ {#eq-ann-cost}
+
+where $E_D$ is the data error term, $L$ is the loss function, $t_n$ are target values, $E_W$ is the weight penalty term, and $\lambda$ is the weight decay parameter that controls regularization strength [@bishop2006pattern].
+
+The hyperparameters optimized are: number of hidden layer neurons (`size`), weight decay parameter (`decay` for regularization), and maximum training iterations (`maxit`). Specific ranges are in @tbl-parameters.
+
+### Model Training and Hyperparameter Optimization {#ml-training}
+
+All machine learning models were trained using a unified framework to ensure fair comparison:
+
+-   Cross-validation strategy: 10-fold cross-validation was employed for hyperparameter tuning within the training set, ensuring that hyperparameter selection did not overfit to any particular data split.
+
+-   Optimization criterion: AUC-ROC was used as the primary metric for hyperparameter selection, as it provides threshold-independent assessment particularly appropriate for imbalanced datasets [@fawcett2006].
+
+-   Grid search: For each algorithm, a grid of candidate hyperparameter values was defined based on: (a) algorithm-specific recommendations from literature and (b) computational feasibility. Specific ranges are detailed in @tbl-parameters.
+
+-   Reproducibility: All random processes (data splitting, bootstrap sampling in Random Forest, weight initialization in ANN) were controlled using a fixed random seed to ensure reproducible results.
+
+### Hyperparameter Tuning Ranges {#tuning-table}
+
+@tbl-parameters presents the hyperparameter search space for each machine learning algorithm. These ranges were determined based on algorithm-specific recommendations [@kuhn2013applied] and computational constraints.
+
+```{r}
+#| label: tbl-parameters
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Model Parameters and Hyperparameter Search Grids"
+#| tbl-output: markdown
+
+library(knitr)
+
+params_table <- data.frame(
+Model = c(
+"Neural Network (`avNNet`)", "Random Forest(`rf`)", "XGBoost", "GBM",
+"SVM (Radial)", "SVM (Polynomial)", "LogitBoost", "Ridge Regression",
+"Bayesian Logistic Regression", "Standard Logistic Regression"
+),
+Key_Parameters = c(
+" `size`, `decay`, `bag`",
+"`mtry`, `ntree`=2000",
+"`nrounds`, `max_depth`, `eta`, `gamma`, `colsample_bytree`, `min_child_weight`, `subsample`",
+"`n.trees`, `interaction.depth`, `shrinkage`, `n.minobsinnode`",
+"`sigma`, `C`",
+"`degree`, `scale`, `C`",
+"`nIter`",
+"`alpha` = 0, `lambda`",
+"Bayesian priors (default in `bayesglm`)",
+"None (Maximum Likelihood Estimation with `glm`)"
+),
+Hyperparameter_Ranges = c(
+"`size` ∈ {5,10,15,20,25}; `decay` ∈ [0.001–0.316]",
+"`mtry` ∈ {2,4,6,8, √p}",
+"`nrounds` ∈ {100–1000}; `max_depth` ∈ {1–10}; `eta` ∈ {0.01–0.4}",
+"`n.trees` ∈ {500–2000}; `depth` ∈ {1–10}; `shrinkage` ∈ {0.01,0.1}",
+"`sigma` ∈ {0.001–1}; `C` ∈ {0.001–20}",
+"`degree` ∈ {2–4}; `scale` ∈ {0–0.1}; `C` ∈ {0.001–0.01}",
+"`nIter` ∈ {11,21,31,41,51,61,71}",
+"`lambda` ∈ 10^[-6 to 10]",
+"No tuning grid (default priors)",
+"No tuning grid"
+)
+)
+
+kable(params_table, format = "markdown")
+
+```
+
+#### Model Training and Validation
+
+All statistical analyses were conducted in R version 4.4.2 [@rstudio] , using the `glm` function for standard logistic regression, `glmnet` package [@friedman2010] for ridge regression and `caret` package [@kuhn] for Bayesian logistic regression and LogitBoost implementation.
+
+### Data Augmentation Methods
+
+To address the class imbalance in our dataset , we employed two data augmentation techniques to generate synthetic samples: Kernel Density Estimation (KDE) and Gaussian Copula-based synthesis. Both methods were applied at two augmentation levels (100% and 200% of the original data) to both minority and majority classes.
+
+#### Kernel Density Estimation (KDE)
+
+Kernel Density Estimation is a statistical method that estimates the probability distribution of data without assuming a specific distribution shape [@silverman2018; @wand1994]. Instead of assuming the data follows a normal distribution or any other specific form, KDE learns the distribution directly from the observed data.
+
+We used a univariate approach where each variable was treated independently using the `MASS` package in R [@venables2002]. This univariate approach was chosen for its computational efficiency and stability with limited sample sizes, trading complex multivariate dependencies for practical implementation [@duong2007].
+
+#### Gaussian Copula
+
+A copula is a statistical tool that allows us to model relationships between variables separately from their individual distributions [@nelsen2006]. The Gaussian copula specifically uses the correlation structure from a multivariate normal distribution while allowing each variable to have any distribution shape [@joe2015].
+
+We used the `copula` package in R [@hofert2019].This method preserves both the distribution of individual variables and the correlation patterns between variables [@patki2016; @masarotto2012], which is crucial for maintaining realistic relationships in medical data such as the connection between blood pressure and age [@meyer2020].
+
+#### Rationale for both-class augmentation
+
+We applied synthetic data generation to both minority (adverse outcomes) and majority (no adverse outcomes) classes proportionally, rather than augmenting only the minority class as is common in imbalanced learning [@chawla2011]. This decision was motivated by three considerations. First, it preserves realistic prevalence, important for calibration in clinical deployment; second, it avoids excessive synthetic minority samples which may introduce noise and finally it increases overall sample size for complex models like GBM and ANN.
+
+### Model Evaluation
+
+Model evaluation is a critical step in assessing the effectiveness and robustness of the predictive models. In this study, we used multiple performance metrics and computed a synthetic index. These metrics provide a comprehensive understanding of the models' ability to correctly classify patients who are at risk of maternal or perinatal complications.
+
+#### Evaluation Metrics
+
+##### Accuracy
+
+Accuracy is the most commonly used evaluation metric and represents the proportion of correct predictions (both true positives and true negatives) out of all predictions. It is calculated as:
+
+```{=latex}
+\begin{equation}
+Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
+\label{eq:accuracy}
+\end{equation}
+```
+
+where:
+
+-   **TP**: True Positives (correctly predicted complications)
+-   **TN**: True Negatives (correctly predicted non-complications)
+-   **FP**: False Positives (incorrectly predicted complications)
+-   **FN**: False Negatives (incorrectly predicted non-complications)
+
+While useful, accuracy can be misleading in imbalanced datasets, where one class dominates, and it is often complemented with other metrics.
+
+##### F₁-score
+
+The **F₁-score** was used to evaluate model performance in predicting adverse maternal outcomes among women with preeclampsia. It represents the harmonic mean of **precision** and **recall**, balancing false positives and false negatives—crucial when dealing with imbalanced datasets:
+
+```{=latex}
+\begin{equation}
+F_{1} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\label{eq:f1-score}
+\end{equation}
+```
+
+Here, **precision** is the proportion of predicted adverse cases that were truly adverse, while **recall** (or sensitivity) measures the proportion of actual adverse cases correctly identified. The F₁-score is particularly suitable for imbalanced datasets, where adverse outcomes are relatively rare, and overall accuracy can be misleading. Similar approaches have been used in maternal risk prediction studies [@montgomery-csobán2024; @ranjbar2024].
+
+##### Area Under the ROC Curve (AUC-ROC) {#auc-roc}
+
+The Receiver Operating Characteristic (ROC) curve plots sensitivity against (1 - specificity) across all possible classification thresholds [@hanley1982; @fawcett2006a]. The area under this curve (AUC) quantifies overall discriminative ability:
+
+```{=latex}
+\begin{equation}
+\text{AUC} = \int_0^1 \text{Sensitivity}(t) \, d(1 - \text{Specificity}(t))
+\end{equation}
+```
+
+where $t$ represents the classification threshold. For maternal complication prediction, AUC ≥0.70 is generally considered the minimum threshold for clinical utility [@kleinrouweler2014; @ukah2017]. It evaluates performance across all possible thresholds, measures ranking quality rather than absolute values and is not biased by class imbalance [@fawcett2006]
+
+##### Model Calibration Assessment
+
+Beyond discriminative performance, we assessed calibration, the agreement between predicted probabilities and observed outcome frequencies, for the best performing models from each class. Calibration was evaluated using multiple complementary approaches.
+
+**Visual Calibration Assessment**: Calibration plots were constructed by grouping predictions into deciles based on predicted probability, then plotting the mean predicted probability against the observed proportion of complications within each decile. Perfect calibration is indicated by points lying on the 45-degree diagonal line, while systematic deviations suggest over- or under-prediction.
+
+**Hosmer-Lemeshow Test**: We applied the Hosmer-Lemeshow goodness-of-fit test to formally assess calibration across risk strata. This test compares observed and expected events across deciles of predicted probability using a chi-square statistic with g-2 degrees of freedom (g = 10 groups). The null hypothesis posits adequate calibration, with p \> 0.05 indicating no significant evidence of miscalibration [@hosmer2013].
+
+**Calibration-in-the-Large**: We assessed calibration slope and intercept by fitting a logistic regression model with actual outcomes as the dependent variable and predicted log-odds as the sole predictor [@steyerberg2019]. The calibration intercept measures systematic over- or under-prediction (ideal = 0), while the calibration slope assesses the spread of predictions across the probability range (ideal = 1). Slopes \< 1 indicate overfitting (predictions too extreme), while slopes \> 1 suggest underfitting (predictions too moderate).
+
+**Brier Score**: Overall calibration and probabilistic accuracy were quantified using the Brier score, calculated as the mean squared difference between predicted probabilities and actual binary outcomes [@brier1950]. Lower scores indicate better calibration (range: 0-1). We also computed the Brier Skill Score (BSS), which measures improvement relative to a baseline strategy of predicting the outcome prevalence for all patients. BSS \> 0 indicates superior performance to the naive baseline.
+
+All calibration assessments were performed on the fixed test set (n=150) to ensure unbiased evaluation on data not used for model training or hyperparameter tuning.
+
+#### Cross-Validation
+
+To prevent overfitting and ensure that the model generalizes well to unseen data, **10-fold cross-validation** was applied. This technique splits the dataset into $10$ subsets, where each subset is used as the test set while the remaining subsets are used for training. The final performance metrics are averaged over all $10$ iterations, providing a more robust estimate of the model's performance.
+
+#### Model Selection and Composite Performance Index
+
+To identify the overall best performing model, a composite performance index was calculated as a weighted sum of normalized metrics:
+
+```{=latex}
+\begin{equation}
+\text{Composite Index} = 0.40 × \text{AUC} + 0.30 × Accuracy + 0.30 × \text{F1-Score} 
+\end{equation}
+```
+
+where all metrics were normalized to \[0,1\] scale using min-max normalization.
+
+The weighting scheme was determined based on established best practices in clinical prediction modeling ([@steyerberg2014]):
+
+-   AUC (40%): Received the highest weight as it is the gold standard metric for evaluating discrimination in clinical prediction models ([@alba2017]) and is threshold-independent, allowing fair comparison across different classification thresholds ([@harrell2015]).
+
+-   Accuracy (30%): Represents overall classification performance and provides clinically interpretable information about expected prediction success rate .
+
+-   F1-Score (30%): Balances precision and recall, which is particularly important for imbalanced datasets where the minority class (complications) is of primary clinical.
+
+A sensitivity analysis was conducted to assess the robustness of model selection to different weighting schemes (equal weights, AUC-dominant, F1-dominant), confirming that the top-performing models remained consistent across various weight distributions.
+
+#### Statistical Comparison of Model Performance
+
+To compare the predictive performance between machine learning (n=30) and statistical models (n=20), we employed the Mann-Whitney U test (Wilcoxon rank-sum test) for independent samples. This non-parametric test was selected for its robustness to non-normal distributions and small sample sizes, making no assumptions about the underlying distribution of performance metrics.
+
+The test was applied separately to three key metrics: AUC, Accuracy, and F1-Score. The null hypothesis (H₀) posited no difference in median performance between model classes, tested against the alternative hypothesis (H₁) of a significant difference. Statistical significance was assessed at $\alpha$ = 0.05.
+
+The Mann-Whitney U statistic was calculated as:
+
+```{=latex}
+\begin{equation}
+U = n_1 n_2 + \frac{n_1(n_1 + 1)}{2} - R_1
+\end{equation}
+```
+
+where $n_1$ and $n_2$ are sample sizes for machine learning and statistical models respectively, and $R_1$ is the sum of ranks for the machine learning group. Analysis was performed using R's `wilcox.test()` function (R Core Team, 2023) with `exact = FALSE` to handle tied values.
+
+\newpage
+
+# Chapter 4: Data Analysis and Results
+
+## Exploratory Data Analysis
+
+Before proceeding to predictive modeling, it is essential to gain a comprehensive understanding of the data collected.
+
+Let's firstly see how the cases of preeclampsia are distributed among our records.
+
+The study population comprised 780 pregnant women with hypertensive disorders, of whom 506 (64.9%) did not develop complications and 274 (35.1%) experienced maternal complications. Several clinical parameters showed statistically significant differences between the two groups. Women who developed complications had significantly higher pulse rates (94 ± 13 bpm vs 92 ± 12 bpm, p=0.005) and body temperatures (36.93 ± 0.39°C vs 36.86 ± 0.39°C, p=0.018) (@tbl-des1). Blood pressure measurements revealed higher systolic values in the complications group (172 ± 25 mmHg vs 168 ± 24 mmHg, p=0.015) and notably higher diastolic values (112 ± 16 mmHg vs 108 ± 15 mmHg, p\<0.001). Rhesus factor distribution differed significantly (p=0.041), with 8.4% of complicated cases being Rh-negative compared to 4.7% in the no-complications group. LOXEN treatment was more frequently administered to women who developed complications (96% vs 90%, p=0.007). Other variables including age group, multiple pregnancy status, parity, platelet count, cesarean section rate, gestational age, and diagnosis type showed no significant differences between groups (@tbl-des1).
+
+```{r}
+#| label: tbl-des1
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Baseline characteristics by maternal complications status"
+library(kableExtra)
+library(tidyverse)
+library(gtsummary)
+library(gridExtra)
+library(scales)
+datades <- read.csv("D:/DiskD/Master_program/Thesis2025/codes/datades.csv")
+table1 <- datades %>%
+  dplyr::select(
+    PULSE, AGE_GROUP, MPREGNANCY, PARITY, TEMPERATURE, 
+    RHESUS, SYSTOLIC, DIASTOLIC, PLATELET,
+    LOXEN, CESAREAN, GA, DIAGNOSIS, MCOMPLICATIONS
+  ) %>%
+  tbl_summary(
+    by = MCOMPLICATIONS,
+    type = list(
+      MPREGNANCY ~ "categorical",
+      PARITY ~ "categorical",
+      LOXEN ~ "categorical",
+      CESAREAN ~ "categorical"
+    ),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})",
+      all_categorical() ~ "{n} ({p}%)"
+    ),
+    label = list(
+      PULSE ~ "Pulse Rate (bpm)",
+      AGE_GROUP ~ "Age Group",
+      MPREGNANCY ~ "Multiple Pregnancy",
+      PARITY ~ "Parity",
+      TEMPERATURE ~ "Temperature (°C)",
+      RHESUS ~ "Rhesus",
+      SYSTOLIC ~ "Systolic BP (mmHg)",
+      DIASTOLIC ~ "Diastolic BP (mmHg)",
+      PLATELET ~ "Platelet Count ($\\times 10^3/\\mu$L)",
+      LOXEN ~ "LOXEN Treatment",
+      DIAGNOSIS ~ "Diagnosis",
+      GA ~ "Gestational Age (days)",
+      CESAREAN ~ "Cesarean Section"
+    )
+  ) %>%
+  add_p(test = all_continuous() ~ "t.test") %>%
+  add_overall() %>%
+  bold_labels() %>%
+  add_significance_stars()
+
+# Print as LaTeX
+table1 %>%
+  as_kable_extra(
+    booktabs = TRUE,
+    longtable = TRUE
+  ) %>%
+  kableExtra::kable_styling( 
+    latex_options = c("striped", "hold_position", "repeat_header"),
+    font_size = 10
+  )
+
+```
+
+The distribution of clinical variables revealed distinct patterns between women with and without complications. Pulse rate distribution showed considerable overlap between groups, with both centered around 90-100 bpm, though the complications group exhibited a slightly higher central tendency (@fig-des1). The blood pressure profile demonstrated a positive linear relationship between systolic and diastolic measurements in both groups, with the complications group showing a tendency toward higher values across the entire range. Temperature distribution displayed minimal separation between groups, with both concentrated narrowly around 36.5-37.5°C, though the complications group showed a marginally higher median. Gestational age distribution demonstrated substantial overlap, with both groups showing peak density around 260-270 days, indicating that most pregnancies in the sample were near or at term regardless of complication status (@fig-des1).
+
+```{r, fig-des1}
+#| label: fig-des1
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Distribution of some clinical variables"
+
+
+
+# Prepare data
+plot_data <- datades %>%
+  mutate(
+    Outcome = ifelse(MCOMPLICATIONS == "YES", "Complications", "No Complications")
+  )
+
+# A) Pulse distribution
+p1 <- ggplot(plot_data, aes(x = PULSE, fill = Outcome)) +
+  geom_histogram(bins = 20, alpha = 0.7, position = "identity") +
+  scale_fill_manual(values = c("#2E86AB", "#A23B72")) +
+  labs(x = "Pulse Rate (bpm)", y = "Count", title = "Pulse distribution") +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.title = element_blank(),
+    plot.title = element_text(face = "bold", size = 11)
+  )
+
+# B) Blood pressure
+p2 <- ggplot(plot_data, aes(x = SYSTOLIC, y = DIASTOLIC, color = Outcome)) +
+  geom_point(alpha = 0.5, size = 2) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
+  scale_color_manual(values = c("#2E86AB", "#A23B72")) +
+  labs(
+    x = "Systolic BP (mmHg)", 
+    y = "Diastolic BP (mmHg)",
+    title = "Blood Pressure Profile"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.title = element_blank(),
+    plot.title = element_text(face = "bold", size = 11)
+  )
+
+# C) Temperature count
+p3 <- ggplot(plot_data, aes(x = Outcome, y = TEMPERATURE, fill = Outcome)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  scale_fill_manual(values = c("#2E86AB", "#A23B72")) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3, fill = "white") +
+  labs(
+    x = NULL, 
+    y = "Temperature (°C)",
+    title = "Temperature distribution"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 11)
+  )
+
+# D) Gestational age
+p4 <- ggplot(plot_data, aes(x = GA, fill = Outcome)) +
+  geom_density(alpha = 0.6) +
+  scale_fill_manual(values = c("#2E86AB", "#A23B72")) +
+  labs(
+    x = "Gestational Age (days)", 
+    y = "Density",
+    title = "Gestational Age Distribution"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    legend.title = element_blank(),
+    plot.title = element_text(face = "bold", size = 11)
+  )
+
+# Combine plots
+fig1 <- grid.arrange(p1, p2, p3, p4, ncol = 2)
+
+
+
+```
+
+The class distribution(@fig-des2) revealed a marked imbalance, with 506 cases (64.9%) experiencing no complications versus 274 cases (35.1%) with complications, representing an approximate 2:1 ratio that necessitated data augmentation strategies in subsequent modeling. Among the 274 women who developed complications, MICUA was the most frequent (134 cases, 48.9%), followed by eclampsia (116 cases, 42.3%). Tonic-clonic seizures affected 41 cases (15.0%), while blood transfusion was required in 38 cases (13.9%). Postpartum hemorrhage occurred in 22 cases (8.0%). Less common complications included placenta abruption (3 cases, 1.1%), antepartum hemorrhage (3 cases, 1.1%), and hepatic dysfunction as the least frequent at 2 cases (0.7%). These findings indicate that many women experienced multiple concurrent complications.
+
+```{r, fig-des2}
+#| label: fig-des2
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Outcome distribution and complication types"
+
+
+
+
+# A) Class distribution (pour justifier l'augmentation)
+class_dist <- datades %>%
+  count(MCOMPLICATIONS) %>%
+  mutate(
+    Percentage = n / sum(n) * 100,
+    Label = sprintf("n=%d\n(%.1f%%)", n, Percentage)
+  )
+
+p_imbalance <- ggplot(class_dist, aes(x = "", y = n, fill = MCOMPLICATIONS)) +
+  geom_col(width = 1, alpha = 0.8) +
+  geom_text(aes(label = Label), 
+            position = position_stack(vjust = 0.5),
+            size = 4, fontface = "bold", color = "white") +
+  coord_polar("y") +
+  scale_fill_manual(
+    values = c("NO" = "#2E86AB", "YES" = "#A23B72"),
+    labels = c("No complications", "Complications")
+  ) +
+  labs(title = "a) Outcome class distribution") +
+  theme_void(base_size = 9) +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 10),
+    legend.position = "bottom",
+    legend.title = element_blank()
+  )
+
+# B) Types of complications
+complications_data <- datades %>%
+  filter(MCOMPLICATIONS == "YES") %>%
+  select(ECLAMPSIA, BLOOD_TRANSFUSION, HEPATIC_DYSFUNCTION, 
+         PLACENTA_ABRUPTION, ANTEPARTUM_HEMORRHAGE, 
+         POSTPARTUM_HEMORRHAGE, MICUA, TONIC_CLONIC) %>%
+  summarise(across(everything(), ~sum(. == "1"))) %>%
+  pivot_longer(everything(), names_to = "Complication", values_to = "Count") %>%
+  mutate(
+    Complication = str_replace_all(Complication, "_", " "),
+    Complication = str_to_title(Complication),
+    Percentage = Count / sum(datades$MCOMPLICATIONS == "YES") * 100
+  ) %>%
+  arrange(desc(Count))
+
+p_complications <- ggplot(complications_data, 
+                          aes(x = reorder(Complication, Count), y = Count)) +
+  geom_col(fill = "#A23B72", alpha = 0.8, width = 0.7) +
+  geom_text(aes(label = sprintf("%d (%.1f%%)", Count, Percentage)),
+            hjust = -0.1, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(
+    x = NULL,
+    y = "Number of Cases",
+    title = "b) Types of maternal complications"
+  ) +
+  theme_minimal(base_size = 9) +
+  theme(
+    plot.title = element_text( size = 10),
+    axis.text.y = element_text(size = 8),
+    panel.grid.major.y = element_blank()
+  )
+
+# Combine
+fig2 <- grid.arrange(p_imbalance, p_complications, ncol = 2,
+                     widths = c(1, 1.6))
+fig2
+```
+
+Complication rates varied across categorical variables, though none showed dramatic disparities (@tbl-des3). Age group analysis revealed relatively similar rates: 37.8% in women under 25 years, 32.6% in those 35 and older, and 33.0% in the 25-34 age group. Diagnosis type showed preeclampsia without severity criteria having the highest complication rate at 50.0%, compared to 38.8% for eclampsia and 33.6% for severe preeclampsia. LOXEN treatment showed contrasting rates, with 19.4% complications among untreated patients versus 36.5% among treated patients. Parity demonstrated minimal difference (36.9% in nulliparous vs 32.8% in parous women). Referral status showed 30.8% complications in non-referred patients compared to 35.9% in referred patients. Rhesus factor revealed a notable difference, with Rh-negative women experiencing 48.9% complications versus 34.2% in Rh-positive women (@tbl-des3).
+
+```{r}
+#| label: tbl-des3
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Complication rates by categorical variables"
+
+
+# Prepare categorical data
+cat_data <- datades %>%
+  select(MCOMPLICATIONS, REFERRED, RHESUS, LOXEN, 
+         PARITY, AGE_GROUP, DIAGNOSIS) %>%
+  pivot_longer(-MCOMPLICATIONS, names_to = "Variable", values_to = "Value") %>%
+  count(Variable, Value, MCOMPLICATIONS) %>%
+  group_by(Variable, Value) %>%
+  mutate(
+    Total = sum(n),
+    Percentage = n / Total * 100
+  ) %>%
+  ungroup() %>%
+  filter(MCOMPLICATIONS == "YES") %>%
+  mutate(
+    Variable = case_when(
+      Variable == "REFERRED" ~ "Referred Patient",
+      Variable == "RHESUS" ~ "Rhesus factor",
+      Variable == "LOXEN" ~ "Loxen Treatment",
+      Variable == "PARITY" ~ "Parity",
+      Variable == "AGE_GROUP" ~ "Age Group",
+      Variable == "DIAGNOSIS" ~ "Diagnosis",
+      TRUE ~ Variable
+    )
+  )
+
+p_categorical <- ggplot(cat_data, aes(x = Value, y = Percentage, fill = Variable)) +
+  geom_col(alpha = 0.8, width = 0.7) +
+  geom_text(aes(label = sprintf("%.1f%%", Percentage)),
+            vjust = -0.5, size = 3) +
+  facet_wrap(~Variable, scales = "free", ncol = 3) +
+  scale_fill_brewer(palette = "Set2") +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.1))) +
+  labs(
+    x = NULL,
+    y = "Complication Rate (%)"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.title = element_text(face = "bold", size = 12, hjust = 0.5),
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+    strip.text = element_text(face = "bold", size = 10),
+    panel.spacing = unit(1, "lines")
+  )
+
+print(p_categorical)
+
+```
+
+## Statistical Models
+
+Statistical model performance, in @fig-statm, exhibited considerable variability across the five datasets and four model types. For accuracy, most models ranged between 0.55-0.68 across datasets, with bayesian logistic regression and Standard logistic regression achieving the highest value (0.678) but remaining below the clinical benchmark of 0.70. AUC values showed similar patterns, with most models achieving 0.55-0.66, again falling short of clinical acceptability. Ridge regression and Bayesian LR demonstrated the most consistent AUC performance (0.599-0.678), while LogitBoost showed the most variable results (0.489-0.615). F1-scores were notably lower across all models and datasets, ranging from 0.131-0.360, indicating poor balance between precision and recall. LogitBoost achieved the highest F1-score (0.333-0.360) on some datasets but also the lowest (0.131-0.194) on others. Data augmentation methods showed no clear superiority, with performance varying inconsistently across KDE and Copula augmentation at both 100% and 200% levels compared to the initial dataset (@fig-statm).
+
+```{r}
+#| label: fig-statm
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Statistical Models: Performance Across Datasets"
+#| fig-width: 10
+#| fig-height: 6
+library(readxl)
+results_clean <- read_excel("D:/DiskD/Master_program/Thesis2025/codes/performance-summary.xlsx")
+# ============================================================================
+# FIGURE: STATISTICAL MODELS PERFORMANCE ACROSS DATASETS
+# ============================================================================
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+results_clean <- results_clean %>%
+  mutate(
+    F1_Score = as.numeric(F1_Score),
+    AUC = as.numeric(AUC),
+    Accuracy = as.numeric(Accuracy)
+  )
+# Filter statistical models only
+stat_models <- results_clean %>%
+  filter(Model_Type == "Statistical")
+
+# Prepare data for plotting
+stat_long <- stat_models %>%
+  dplyr::select(Model_Clean, Dataset, AUC, Accuracy, F1_Score) %>%
+  pivot_longer(cols = c(AUC, Accuracy, F1_Score),
+               names_to = "Metric",
+               values_to = "Value") %>%
+  filter(!is.na(Value))
+
+# Create faceted plot
+fig_stat_performance <- ggplot(stat_long, 
+                               aes(x = Model_Clean, y = Value, fill = Model_Clean)) +
+  
+  # Bar plots
+  geom_col(alpha = 0.8, width = 0.7) +
+  
+  # Add value labels
+  geom_text(aes(label = sprintf("%.3f", Value)), 
+            vjust = -0.3, size = 3, fontface = "bold") +
+  
+  # Facet by metric and dataset
+  facet_grid(Metric ~ Dataset, scales = "free_y") +
+  
+  # Colors
+  scale_fill_manual(values = c(
+    "Logistic Reg" = "#0077B6",
+    "Ridge" = "#90E0EF",
+    "LogitBoost" = "#6C757D",
+    "Bayesian LR" = "#64B5A2"
+  )) +
+ 
+   
+  # Clinical thresholds
+  geom_hline(data = data.frame(Metric = "AUC", threshold = 0.70),
+             aes(yintercept = threshold), 
+             linetype = "dashed", color = "#F77F00", size = 0.8) +
+  
+  geom_hline(data = data.frame(Metric = "Accuracy", threshold = 0.70),
+             aes(yintercept = threshold), 
+             linetype = "dashed", color = "#F77F00", size = 0.8) +
+  
+  # Labels
+  labs(
+    x = NULL,
+    y = "Score",
+    caption = "Dashed line indicates clinical benchmark (0.70)"
+  ) +
+  
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
+    plot.subtitle = element_text(size = 10, hjust = 0.5, color = "gray50"),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 9),
+    axis.text.y = element_text(size = 9),
+    strip.text = element_text(face = "bold", size = 10),
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    plot.caption = element_text(size = 9, color = "gray50", hjust = 1)
+  )
+
+print(fig_stat_performance)
+
+```
+
+@tbl-sm-perf presents aggregated performance of four statistical models across five datasets (n=5 per model). Ridge Regression achieved the highest mean AUC (0.634 ± 0.021), followed by LR (0.622 ± 0.021) and Bayesian LR (0.622± 0.021), while LogitBoost showed the lowest AUC (0.524 ± 0.039). Ridge Regression attained the highest accuracy (0.662 ± 0.006) with minimal variability, whereas LogitBoost exhibited lower and more variable accuracy (0.566 ± 0.068). All models demonstrated poor sensitivity (0.055-0.149), indicating limited ability to identify complicated cases, but high specificity (0.929-0.978), reflecting strong performance in identifying non-complicated cases. F1-scores were uniformly low across all models (0.220-0.263), with LogitBoost achieving the highest but most variable score (0.263 ± 0.105). Negative Predictive Value was consistently high (0.669-0.677), while Positive Predictive Value showed greater variability, ranging from 0.650 to 0.666 for models that consistently generated positive predictions. Ridge Regression showed the most consistent performance across datasets (smallest standard deviations), while LogitBoost exhibited the greatest variability across all metrics.
+
+```{r}
+#| label: tbl-sm-perf
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap:  "Performance Metrics for Statistical Models Across All Datasets"
+# ============================================================================
+# TABLE: STATISTICAL MODELS PERFORMANCE SUMMARY (AGGREGATED)
+# ============================================================================
+library(knitr)
+library(kableExtra)
+library(dplyr)
+
+# Create aggregated summary by model
+stat_summary_agg <- stat_models %>%
+  group_by(Model_Clean) %>%
+  summarise(
+    n = n(),
+    AUC = sprintf("%.3f $\\pm$ %.3f", mean(AUC, na.rm = TRUE), sd(AUC, na.rm = TRUE)),
+    Accuracy = sprintf("%.3f $\\pm$ %.3f", mean(Accuracy, na.rm = TRUE), sd(Accuracy, na.rm = TRUE)),
+    Sensitivity = sprintf("%.3f $\\pm$ %.3f", mean(Sensitivity, na.rm = TRUE), sd(Sensitivity, na.rm = TRUE)),
+    Specificity = sprintf("%.3f $\\pm$ %.3f", mean(Specificity, na.rm = TRUE), sd(Specificity, na.rm = TRUE)),
+    `F1-Score` = sprintf("%.3f $\\pm$ %.3f", mean(F1_Score, na.rm = TRUE), sd(F1_Score, na.rm = TRUE)),
+    PPV = sprintf("%.3f $\\pm$ %.3f", mean(PPV, na.rm = TRUE), sd(PPV, na.rm = TRUE)),
+    NPV = sprintf("%.3f $\\pm$ %.3f", mean(NPV, na.rm = TRUE), sd(NPV, na.rm = TRUE))
+  ) %>%
+  ungroup()
+
+# Format table for LaTeX
+kable(stat_summary_agg,
+      align = c("l", "c", rep("c", 7)),
+      col.names = c("Model", "n", "AUC", "Accuracy", "Sensitivity", 
+                    "Specificity", "F1-Score", "PPV", "NPV"),
+      format = "latex", 
+      booktabs = TRUE, 
+      escape = FALSE,
+      longtable = FALSE) %>%
+  kable_styling(
+    latex_options = c("striped", "hold_position", "scale_down"),
+    font_size = 9,
+    full_width = FALSE
+  ) %>%
+  column_spec(1, bold = TRUE, width = "3.5cm") %>%
+  column_spec(2, width = "1cm") %>%
+  add_header_above(c(" " = 2, "Performance Metrics (Mean $\\\\pm$ SD)" = 7), 
+                   escape = FALSE) %>%
+  # add_header_above(c(" " = 2, "Discrimination" = 1, "Classification" = 1,
+  #                    "Sensitivity Analysis" = 2, "Balance" = 1,
+  #                    "Predictive Values" = 2),
+  #                  escape = FALSE) 
+
+  footnote(
+    general = "Values represent mean $\\\\pm$ standard deviation across 5 datasets (Initial, KDE 100\\\\%, KDE 200\\\\%, Copula 100\\\\%, Copula 200\\\\%)",
+    number = c(
+      "AUC: Area Under ROC Curve (discrimination ability)",
+      "F1-Score: Harmonic mean of precision and recall",
+      "PPV: Positive Predictive Value; NPV: Negative Predictive Value"
+    ),
+    threeparttable = TRUE,
+    escape = FALSE
+  )
+```
+
+## Machine Learning Models
+
+Machine learning model performance showed distinct patterns across evaluation metrics and datasets as we can see in @fig-ml. For accuracy, most models maintained relatively stable performance across all five datasets, with SVM polynomial consistently achieving the highest values near the 0.70 clinical benchmark. AUC values demonstrated more variability, with GBM and XGBoost generally outperforming other models (0.60-0.66), while Neural Network consistently achieved the lowest scores (approximately 0.46) across all datasets. Random Forest and SVM radial showed intermediate but stable AUC performance (0.52-0.60). F1-scores revealed the greatest inter-model differences, with GBM and XGBoost achieving the highest values (0.35-0.45), Random Forest showing moderate performance (0.30-0.35), and SVM models displaying highly variable results. Neural Network failed to produce valid F1-scores due to zero sensitivity. No clear pattern emerged here, regarding superior performance of any particular augmentation method.
+
+```{r}
+#| label: fig-ml
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "ML Models performance across metrics"
+#| fig-width: 14
+#| fig-height: 10
+
+# ============================================================================
+# FIGURE: ML MODELS PERFORMANCE BY METRIC
+# ============================================================================
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+
+results_clean <- results_clean %>%
+  mutate(
+    F1_Score = as.numeric(F1_Score),
+    AUC = as.numeric(AUC),
+    Accuracy = as.numeric(Accuracy)
+  )
+# Filter ML models only
+ml_models <- results_clean %>%
+  filter(Model_Type == "Machine Learning")
+
+# Prepare data
+ml_long <- ml_models %>%
+  dplyr::select(Model_Clean, Dataset, AUC, Accuracy, F1_Score) %>%
+  pivot_longer(cols = c(AUC, Accuracy, F1_Score),
+               names_to = "Metric",
+               values_to = "Value") %>%
+  filter(!is.na(Value)) %>%
+  mutate(Metric = factor(Metric, levels = c("AUC", "Accuracy", "F1_Score"),
+                        labels = c("AUC", "Accuracy", "F1-Score")))
+
+# Create plot
+fig_ml_performance <- ggplot(ml_long, 
+                             aes(x = Dataset, y = Value, 
+                                 color = Model_Clean, group = Model_Clean)) +
+  
+  # Lines connecting points
+  geom_line(size = 1.2, alpha = 0.7) +
+  
+  # Points
+  geom_point(size = 3, alpha = 0.8) +
+  
+  # Facet by metric
+  facet_wrap(~Metric, ncol = 1, scales = "free_y") +
+  
+  # Colors for each ML model
+  scale_color_manual(
+    values = c(
+      "gbm" = "#458B74",
+      "rf" = "#EEDC82",
+      "xgb" = "#76EEC6",
+      "svm_rad" = "#1E90FF",
+      "svm_poly" = "#104E8B",
+      "nnet" = "#EEEEE0"
+    ),
+    name = "Model"
+  ) +
+  
+  # Reference line
+  geom_hline(data = data.frame(Metric = c("AUC", "Accuracy"), y = 0.70),
+             aes(yintercept = y),
+             linetype = "dashed", color = "red", size = 0.8) +
+  
+  labs(
+    # title = "Machine Learning Models: Performance Trends Across Datasets",
+    # subtitle = "6 ML models evaluated on 5 datasets (30 configurations)",
+    x = "Dataset",
+    y = "Score",
+    caption = "Dashed line indicates clinical benchmark (0.70) for AUC and Accuracy"
+  ) +
+  
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
+    plot.subtitle = element_text(size = 10, hjust = 0.5, color = "gray50"),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 9),
+    strip.text = element_text(face = "bold", size = 11),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    plot.caption = element_text(size = 9, color = "gray50", hjust = 1)
+  ) +
+  
+  guides(color = guide_legend(nrow = 2))
+
+print(fig_ml_performance)
+```
+
+Machine learning models demonstrated varying performance profiles across the five datasets (@tbl-ml). Gradient Boosting Machine (GBM) achieved the highest mean AUC (0.636 ± 0.021, range: 0.606-0.663) and competitive accuracy (0.654 ± 0.020), with moderate sensitivity (0.325 ± 0.045) and good specificity (0.824 ± 0.051). XGBoost performed comparably with mean AUC of 0.626 ± 0.033 (range: 0.585-0.659) and F1-score of 0.388 ± 0.049. SVM with polynomial kernel achieved AUC of 0.623 ± 0.016 (range: 0.602-0.639) and the highest accuracy (0.681 ± 0.010), though with very low sensitivity (0.110 ± 0.067) and high specificity (0.978 ± 0.022). Random Forest showed moderate performance (AUC: 0.565 ± 0.026, range: 0.531-0.589) with balanced sensitivity (0.271 ± 0.035) and specificity (0.855 ± 0.018). SVM with radial kernel achieved AUC of 0.552 ± 0.030 with extremely low sensitivity (0.016 ± 0.016). Artificial Neural Network performed poorly across all metrics, with AUC of 0.461 and zero sensitivity, indicating complete failure to identify positive cases despite 98% specificity (@tbl-ml).
+
+```{r}
+#| label: tbl-ml
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "ML models summary statistics"
+
+# ============================================================================
+# TABLE: ML MODELS SUMMARY STATISTICS
+# ============================================================================
+
+
+library(knitr)
+library(kableExtra)
+
+# Calculate summary statistics
+ml_summary <- ml_models %>%
+  group_by(Model = Model_Clean) %>%
+  summarise(
+    n_datasets = n(),
+    
+    AUC_mean = mean(AUC, na.rm = TRUE),
+    AUC_sd = sd(AUC, na.rm = TRUE),
+    AUC_min = min(AUC, na.rm = TRUE),
+    AUC_max = max(AUC, na.rm = TRUE),
+    
+    Accuracy_mean = mean(Accuracy, na.rm = TRUE),
+    Accuracy_sd = sd(Accuracy, na.rm = TRUE),
+    
+    Sensitivity_mean = mean(Sensitivity, na.rm = TRUE),
+    Sensitivity_sd = sd(Sensitivity, na.rm = TRUE),
+    
+    Specificity_mean = mean(Specificity, na.rm = TRUE),
+    Specificity_sd = sd(Specificity, na.rm = TRUE),
+    
+    F1_mean = mean(F1_Score, na.rm = TRUE),
+    F1_sd = sd(F1_Score, na.rm = TRUE),
+    
+    .groups = "drop"
+  ) %>%
+  mutate(
+    AUC = sprintf("%.3f ± %.3f", AUC_mean, AUC_sd),
+    AUC_range = paste0("[", sprintf("%.3f", AUC_min), " - ", 
+                       sprintf("%.3f", AUC_max), "]"),
+    Accuracy = sprintf("%.3f ± %.3f", Accuracy_mean, Accuracy_sd),
+    Sensitivity = sprintf("%.3f ± %.3f", Sensitivity_mean, Sensitivity_sd),
+    Specificity = sprintf("%.3f ± %.3f", Specificity_mean, Specificity_sd),
+    F1_Score = sprintf("%.3f ± %.3f", F1_mean, F1_sd)
+  ) %>%
+  select(Model, n_datasets, AUC, AUC_range, Accuracy, 
+          Sensitivity, Specificity, F1_Score) #%>%
+  # arrange(desc(AUC_mean))
+
+kable(ml_summary,
+      align = c("l", "c", "c", "c", "c", "c", "c", "c"),
+      col.names = c("Model", "n", "AUC\n(Mean ± SD)", "AUC Range", 
+                    "Accuracy", "Sensitivity", "Specificity", "F1-Score"),
+      caption = "Summary Statistics for Machine Learning Models",
+      booktabs = TRUE,format = "latex",
+      escape = FALSE) %>%
+  kable_styling(
+    latex_options = c("striped", "hold_position", "scale_down"),
+    font_size = 10,
+    full_width = FALSE
+  ) #%>%
+  # column_spec(1, bold = TRUE, width = "3cm") %>%
+  # column_spec(3, bold = TRUE, color = "#9D4EDD") %>%
+  # row_spec(0, bold = TRUE, background = "#9D4EDD", color = "white") %>%
+  # row_spec(which.max(ml_summary$AUC_mean), 
+  #          bold = TRUE, background = "#F3E5F5") %>%
+  # footnote(
+  #   general = "Models ranked by mean AUC (descending). Each model evaluated on 5 datasets.",
+  #   number = c(
+  #     "Best performing model (highest AUC) highlighted in light purple",
+  #     "All metrics calculated on independent test set",
+  #     "Values represent mean ± standard deviation across all datasets"
+  #   ),
+  #   threeparttable = TRUE
+  # )
+```
+
+## Comparative Analysis
+
+### Models metrics distribution
+
+Distribution analysis revealed distinct performance patterns between machine learning and statistical models across three key metrics (@fig-combined). For accuracy, machine learning models (μ=0.655) outperformed statistical models (μ=0.638), with SVM polynomial achieving the highest individual score (0.691) compared to Logistic Regression (0.678) among statistical models. Both distributions showed relatively tight interquartile ranges, indicating consistent performance within each model type. AUC distributions demonstrated machine learning models (μ=0.577) underperforming relative to statistical models (μ=0.600), with GBM reaching 0.663 compared to Ridge regression's 0.651. Both model types remained below the threshold (0.70). F1-score distributions showed the greatest difference, with machine learning models (μ=0.291) substantially exceeding statistical models (μ=0.239). XGBoost achieved the highest F1-score (0.457) compared to LogitBoost (0.360). Statistical models exhibited greater F1-score variability with several outliers at lower values, while machine learning models showed more consistent but universally low performance relative to the balanced performance benchmark (50%) (@fig-combined).
+
+```{r}
+#| label: fig-combined
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Metrics distribution by dataset"
+#| fig-height: 13
+#| fig-width: 10
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+library(scales)
+library(ggrepel)
+library(viridis)
+library(gridExtra)
+library(ggridges)
+
+darken <- function(color, factor = 0.3) {
+  # Convert color to RGB
+  col_rgb <- col2rgb(color) / 255
+  # Darken by reducing RGB values
+  darkened <- col_rgb * (1 - factor)
+  # Convert back to hex
+  rgb(darkened[1], darkened[2], darkened[3])
+}
+
+lighten <- function(color, factor = 0.3) {
+  # Convert color to RGB
+  col_rgb <- col2rgb(color) / 255
+  # Lighten by increasing towards white
+  lightened <- col_rgb + (1 - col_rgb) * factor
+  # Convert back to hex
+  rgb(lightened[1], lightened[2], lightened[3])
+}
+
+
+
+
+
+
+# Clinical color palette
+clinical_palette <- list(
+  stat = "#0077B6",           # Medical blue
+  ml = "#9D4EDD",             # Clinical purple
+  excellent = "#06A77D",      # Healthy green
+  good = "#F77F00",           # Caution orange
+  moderate = "#FFB627",       # Warning yellow
+  poor = "#C1121F",           # Alert red
+  neutral = "#6C757D",        # Neutral gray
+  accent1 = "#00B4D8",        # Accent teal
+  accent2 = "#90E0EF"         # Light blue
+)
+
+# Pre-compute darkened colors
+stat_dark <- darken(clinical_palette$stat, 0.3)
+ml_dark <- darken(clinical_palette$ml, 0.3)
+
+# ============================================================================
+# FIGURE 1: ACCURACY COMPARISON (BOX PLOT)
+# ============================================================================
+
+fig1_accuracy <- ggplot(results_clean, aes(x = Model_Type, y = Accuracy, 
+                                           fill = Model_Type)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, width = 0.6,
+               color = "gray30", size = 0.8) +
+  geom_jitter(aes(color = Model_Type), width = 0.15, size = 3, 
+              alpha = 0.6, shape = 21, stroke = 1.5) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 5, 
+               fill = "white", color = "black", stroke = 1.5) +
+  stat_summary(fun = mean, geom = "text", 
+               aes(label = sprintf("μ=%.3f", ..y..)),
+               vjust = -1.5, fontface = "bold", size = 4.5, color = "black") +
+  geom_text_repel(data = results_clean %>% 
+                    group_by(Model_Type) %>% 
+                    slice_max(Accuracy, n = 1),
+                  aes(label = paste0(Model_Clean, "\n", sprintf("%.3f", Accuracy))),
+                  nudge_y = 0.02, fontface = "bold", size = 3.5,
+                  box.padding = 0.5, segment.color = "gray40") +
+  scale_fill_manual(values = c("Statistical" = clinical_palette$stat, 
+                               "Machine Learning" = clinical_palette$ml)) +
+  scale_color_manual(values = c("Statistical" = stat_dark, 
+                                "Machine Learning" = ml_dark)) +
+  geom_hline(yintercept = 0.70, linetype = "dashed", 
+             color = clinical_palette$good, size = 1, alpha = 0.7) +
+  annotate("text", x = 1.5, y = 0.715, label = "Clinical Benchmark (70%)", 
+           color = clinical_palette$good, fontface = "italic", size = 3.5) +
+  labs(
+ 
+    x = NULL,
+    y = "Accuracy",
+    caption = "Box: IQR | Whiskers: Range | Higher is better"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 16, hjust = 0.5, color = "gray20"),
+    plot.subtitle = element_text(size = 11, hjust = 0.5, color = "gray50"),
+    axis.title = element_text(face = "bold", size = 13),
+    axis.text = element_text(size = 11),
+    legend.position = "none",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    plot.background = element_rect(fill = "white", color = NA),
+    plot.caption = element_text(size = 9, color = "gray50", hjust = 1, margin = margin(t = 10))
+  ) +
+  coord_cartesian(ylim = c(0.5, 0.75))
+
+# print(fig1_accuracy)
+
+# ============================================================================
+# FIGURE 2: AUC COMPARISON (VIOLIN + BOX PLOT)
+# ============================================================================
+
+fig2_auc <- ggplot(results_clean, aes(x = Model_Type, y = AUC, fill = Model_Type)) +
+  # geom_violin(alpha = 0.4, trim = FALSE, scale = "width", color = "gray40") +
+  geom_boxplot(width = 0.3, alpha = 0.8, outlier.shape = NA, color = "gray30") +
+  geom_jitter(aes(color = Model_Type), width = 0.1, size = 3, 
+              alpha = 0.6, shape = 21, stroke = 1.5) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 5, 
+               fill = "white", color = "black", stroke = 1.5) +
+  stat_summary(fun = mean, geom = "text", 
+               aes(label = sprintf("μ=%.3f", ..y..)),
+               vjust = -1.8, fontface = "bold", size = 4.5, color = "black") +
+  geom_text_repel(data = results_clean %>% 
+                    group_by(Model_Type) %>% 
+                    slice_max(AUC, n = 1),
+                  aes(label = paste0(Model_Clean, "\n", sprintf("%.3f", AUC))),
+                  nudge_y = 0.03, fontface = "bold", size = 3.5,
+                  box.padding = 0.5, segment.color = "gray40") +
+  scale_fill_manual(values = c("Statistical" = clinical_palette$stat, 
+                               "Machine Learning" = clinical_palette$ml)) +
+  scale_color_manual(values = c("Statistical" = stat_dark, 
+                                "Machine Learning" = ml_dark)) +
+  geom_hline(yintercept = 0.75, linetype = "solid", 
+             color = clinical_palette$excellent, size = 1, alpha = 0.7) +
+  annotate("text", x = 2.35, y = 0.765, label = "Excellent (≥0.75)", 
+           color = clinical_palette$excellent, fontface = "bold", size = 3.5) +
+  geom_hline(yintercept = 0.70, linetype = "dashed", 
+             color = clinical_palette$good, size = 0.8, alpha = 0.7) +
+  annotate("text", x = 2.35, y = 0.715, label = "Good (≥0.70)", 
+           color = clinical_palette$good, fontface = "italic", size = 3.5) +
+  geom_hline(yintercept = 0.50, linetype = "dotted", 
+             color = clinical_palette$poor, size = 0.8, alpha = 0.5) +
+  annotate("text", x = 2.35, y = 0.515, label = "Random (0.50)", 
+           color = clinical_palette$poor, fontface = "italic", size = 3.5) +
+  labs(
+    
+    x = NULL,
+    y = "Area Under ROC Curve (AUC)",
+    caption = "AUC measures ability to discriminate between classes | Higher is better"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 16, hjust = 0.5, color = "gray20"),
+    plot.subtitle = element_text(size = 11, hjust = 0.5, color = "gray50"),
+    axis.title = element_text(face = "bold", size = 13),
+    axis.text = element_text(size = 11),
+    legend.position = "none",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    plot.background = element_rect(fill = "white", color = NA),
+    plot.caption = element_text(size = 9, color = "gray50", hjust = 1, margin = margin(t = 10))
+  ) +
+  coord_cartesian(ylim = c(0.45, 0.80))
+
+# print(fig2_auc)
+
+# ============================================================================
+# FIGURE 3: F1-SCORE COMPARISON (BOX PLOT)
+# ============================================================================
+results_clean <- results_clean %>%
+  mutate(
+    F1_Score = as.numeric(F1_Score),
+    AUC = as.numeric(AUC),
+    Accuracy = as.numeric(Accuracy)
+  )
+
+fig3_f1 <- results_clean %>%
+  filter(!is.na(F1_Score)) %>%
+  ggplot(aes(x = Model_Type, y = F1_Score, fill = Model_Type)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, width = 0.6,
+               color = "gray30", size = 0.8) +
+  geom_jitter(aes(color = Model_Type), width = 0.15, size = 3, 
+              alpha = 0.6, shape = 21, stroke = 1.5) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 5, 
+               fill = "white", color = "black", stroke = 1.5) +
+  stat_summary(fun = mean, geom = "text", 
+               aes(label = sprintf("μ=%.3f", ..y..)),
+               vjust = -1.5, fontface = "bold", size = 4.5, color = "black") +
+  geom_text_repel(data = results_clean %>% 
+                    filter(!is.na(F1_Score)) %>%
+                    group_by(Model_Type) %>% 
+                    slice_max(F1_Score, n = 1) %>%
+                    mutate(F1_Score = as.numeric(F1_Score)),  # Ensure numeric
+                  aes(label = paste0(Model_Clean, "\n", sprintf("%.3f", F1_Score))),
+                  nudge_y = 0.03, fontface = "bold", size = 3.5,
+                  box.padding = 0.5, segment.color = "gray40") +
+  scale_fill_manual(values = c("Statistical" = clinical_palette$stat, 
+                               "Machine Learning" = clinical_palette$ml)) +
+  scale_color_manual(values = c("Statistical" = stat_dark, 
+                                "Machine Learning" = ml_dark)) +
+  geom_hline(yintercept = 0.50, linetype = "dashed", 
+             color = clinical_palette$good, size = 1, alpha = 0.7) +
+  annotate("text", x = 1.5, y = 0.52, label = "Balanced Performance (50%)", 
+           color = clinical_palette$good, fontface = "italic", size = 3.5) +
+  labs(
+    x = NULL,
+    y = "F1-Score",
+    caption = "F1 = 2 × (Precision × Recall) / (Precision + Recall) | Higher is better"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    axis.text = element_text(size = 11),
+    legend.position = "none",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    plot.background = element_rect(fill = "white", color = NA),
+    plot.caption = element_text(size = 9, color = "gray50", hjust = 1, margin = margin(t = 10))
+  ) +
+  coord_cartesian(ylim = c(0, 0.70))
+
+# print(fig3_f1)
+
+
+
+
+
+p <- grid.arrange(fig1_accuracy, fig2_auc, fig3_f1)
+p
+```
+
+Statistical comparison between machine learning and statistical models using non-parametric Wilcoxon rank-sum tests revealed mixed results (@tbl-test). For AUC, no significant difference was detected between model types (p=0.194), indicating comparable discriminatory ability. Similarly, accuracy showed no significant difference (p=0.556), suggesting both approaches achieved similar classification rates. However, F1-score demonstrated a statistically significant difference (p=0.028), with machine learning models achieving superior balance between precision and recall (@tbl-test). These findings indicate that while machine learning and statistical models performed equivalently in terms of overall discrimination and classification accuracy, machine learning models better balanced the identification of positive cases (sensitivity) with precision, particularly important given the class imbalance in the dataset.
+
+```{r}
+#| label: tbl-test
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Wilcoxon Rank-Sum Test: ML vs Statistical Models"
+# ============================================================================
+# SIMPLE WILCOXON TEST TABLE
+# ============================================================================
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+results_clean <- read_excel("D:/DiskD/Master_program/Thesis2025/codes/performance-summary.xlsx")
+
+# Perform tests for each metric
+test_results <- data.frame(
+  Metric = character(),
+  P_value = numeric(),
+  Interpretation = character(),
+  stringsAsFactors = FALSE
+)
+
+# Test for AUC
+stat_auc <- results_clean %>% filter(Model_Type == "Statistical") %>% pull(AUC)
+ml_auc <- results_clean %>% filter(Model_Type == "Machine Learning") %>% pull(AUC)
+test_auc <- wilcox.test(ml_auc, stat_auc, alternative = "two.sided")
+
+test_results <- rbind(test_results, data.frame(
+  Metric = "AUC",
+  P_value = test_auc$p.value,
+  Interpretation = ifelse(test_auc$p.value < 0.05, 
+                         "Significant difference", 
+                         "No significant difference")
+))
+
+# Test for Accuracy
+stat_acc <- results_clean %>% filter(Model_Type == "Statistical") %>% pull(Accuracy)
+ml_acc <- results_clean %>% filter(Model_Type == "Machine Learning") %>% pull(Accuracy)
+test_acc <- wilcox.test(ml_acc, stat_acc, alternative = "two.sided")
+
+test_results <- rbind(test_results, data.frame(
+  Metric = "Accuracy",
+  P_value = test_acc$p.value,
+  Interpretation = ifelse(test_acc$p.value < 0.05, 
+                         "Significant difference", 
+                         "No significant difference")
+))
+
+# Test for F1-Score
+stat_f1 <- na.omit(as.numeric(results_clean %>% filter(Model_Type == "Statistical") %>% pull(F1_Score) ) ) 
+  
+ 
+ml_f1 <-na.omit(as.numeric(results_clean %>% filter(Model_Type == "Machine Learning") %>% pull(F1_Score) ) )     
+test_f1 <- wilcox.test(ml_f1, stat_f1, alternative = "two.sided")
+
+test_results <- rbind(test_results, data.frame(
+  Metric = "F1-Score",
+  P_value = test_f1$p.value,
+  Interpretation = ifelse(test_f1$p.value < 0.05, 
+                         "Significant difference", 
+                         "No significant difference")
+))
+
+# Format p-values
+test_results$P_value_formatted <- ifelse(test_results$P_value < 0.001,
+                                        "<0.001",
+                                        sprintf("%.3f", test_results$P_value))
+
+
+# Create table
+kable(test_results %>% select(Metric, P_value_formatted, Interpretation),
+      col.names = c("Metric", "p-value", "Interpretation"),
+      align = c("l", "c", "l"),
+      booktabs = TRUE) %>%
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+### Data augmentation impact
+
+Synthetic data augmentation demonstrated significant effects on sensitivity for detecting adverse maternal outcomes (fig-augmentation). Gaussian Copula augmentation significantly improved mean sensitivity from 0.159 (baseline) to 0.19 (p = 0.038, @tbl-senAugmen ), representing a 21.24% relative improvement. This enhancement was most pronounced in Machine Learning models, particularly at the 100% augmentation level. In contrast, KDE augmentation showed no significant improvement in sensitivity (p = 0.361).
+
+```{r, fig-augmentation}
+#| label: fig-augmentation
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Sensitivity and AUC by augmentation method"
+#| fig-height: 3
+#| fig-width: 6
+
+results_clean <- read_excel("D:/DiskD/Master_program/Thesis2025/codes/performance-summary.xlsx")
+# Prepare data
+results_clean <- results_clean %>%
+  mutate(
+    F1_Score = as.numeric(F1_Score),
+    AUC = as.numeric(AUC),
+    Accuracy = as.numeric(Accuracy)
+  )
+plot_data <- results_clean %>%
+  mutate(
+    Augmentation = case_when(
+      grepl("Initial", Dataset) ~ "Original",
+      grepl("KDE", Dataset) ~ "KDE",
+      grepl("Copula", Dataset) ~ "Copula"
+    ),
+    Level = case_when(
+      grepl("100", Dataset) ~ "100%",
+      grepl("200", Dataset) ~ "200%",
+      TRUE ~ "0%"
+    )
+  )
+
+# Create plot
+ ggplot(plot_data, aes(x = Level, y = Sensitivity , fill = Augmentation)) +
+  geom_boxplot(position = position_dodge(0.8), width = 0.7) +
+  facet_wrap(~ Model_Type) +
+  labs(
+    x = "Augmentation Level",
+    y = "Sensitivity",
+    fill = "Method"
+  ) +
+  scale_fill_manual(values = c("Original" = "#999999", 
+                               "KDE" = "#E69F00", 
+                               "Copula" = "#56B4E9")) +
+  theme_bw() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    legend.position = "bottom"
+   ) 
+
+
+```
+
+```{r}
+#| label: tbl-senAugmen
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Sensitivity augmentation"
+
+
+# Prepare data - match models across datasets
+baseline <- results_clean %>% 
+  filter(Dataset == "Initial") %>%
+  select(Model, Sensitivity_Initial = Sensitivity)
+
+augmented_kde <- results_clean %>%
+  filter(grepl("KDE", Dataset)) %>%
+  group_by(Model) %>%
+  summarise(Sensitivity_KDE = mean(Sensitivity, na.rm = TRUE))
+
+augmented_copula <- results_clean %>%
+  filter(grepl("Copula", Dataset)) %>%
+  group_by(Model) %>%
+  summarise(Sensitivity_Copula = mean(Sensitivity, na.rm = TRUE))
+
+# Merge
+comparison <- baseline %>%
+  left_join(augmented_kde, by = "Model") %>%
+  left_join(augmented_copula, by = "Model") %>%
+  filter(!is.na(Sensitivity_Initial) & 
+           !is.na(Sensitivity_KDE) & 
+           !is.na(Sensitivity_Copula))
+
+# Test KDE vs Initial
+wilcox_kde <- wilcox.test(comparison$Sensitivity_KDE, 
+                          comparison$Sensitivity_Initial,
+                          paired = TRUE,
+                          alternative = "greater")
+
+# Test Copula vs Initial  
+wilcox_copula <- wilcox.test(comparison$Sensitivity_Copula,
+                             comparison$Sensitivity_Initial,
+                             paired = TRUE,
+                             alternative = "greater", na.rm = T)
+
+# Test KDE vs Copula
+wilcox_methods <- wilcox.test(comparison$Sensitivity_KDE,
+                              comparison$Sensitivity_Copula,
+                              paired = TRUE)
+
+
+
+res <- tibble(Comparaison= c("KDE vs Initial", "Copula vs Initial"), 'P-value' = 
+                c(wilcox_kde$p.value,wilcox_copula$p.value ), Conclusion = c(
+                  ifelse(wilcox_kde$p.value < 0.05, "Significant", "Not significant"),
+                  ifelse(wilcox_copula$p.value < 0.05, "Significant", "Not significant")
+                ))
+
+# Create table
+kable(res,
+      digits = 3,
+      col.names = c("Comparaison", "P-value", 
+                    "Conclusion"),
+      
+      booktabs = TRUE) %>%
+  kable_styling(
+    latex_options = c("striped", "hold_position"),
+    font_size = 12,
+    full_width = FALSE
+  ) %>%
+  column_spec(1, bold = TRUE) %>%
+  row_spec(1, bold = TRUE, background = "#E3F2FD") %>% footnote(general = " Wilcoxon signed-rank test")
+
+```
+
+### Best overall models
+
+```{r}
+#| label: best-model
+#| echo: false
+#| message: false
+#| warning: false
+#| include: false
+
+results_ranked <- results_clean %>%
+  filter(!is.na(F1_Score)) %>%
+  mutate(
+    AUC_norm = (AUC - min(AUC, na.rm = TRUE)) / (max(AUC, na.rm = TRUE) - min(AUC, na.rm = TRUE)),
+    Accuracy_norm = (Accuracy - min(Accuracy, na.rm = TRUE)) / (max(Accuracy, na.rm = TRUE) - min(Accuracy, na.rm = TRUE)),
+    F1_norm = (F1_Score - min(F1_Score, na.rm = TRUE)) / (max(F1_Score, na.rm = TRUE) - min(F1_Score, na.rm = TRUE)),
+    Composite_Index = (0.25 * AUC_norm) + (0.25 * Accuracy_norm) + (0.50 * F1_norm)
+  ) %>%
+  arrange(desc(Composite_Index))
+
+best_overall <- results_ranked %>% slice_max(Composite_Index, n = 1)
+best_statistical <- results_ranked %>% filter(Model_Type == "Statistical") %>% slice_max(Composite_Index, n = 1)
+best_ml <- results_ranked %>% filter(Model_Type == "Machine Learning") %>% slice_max(Composite_Index, n = 1)
+best_auc_4 <- results_ranked %>% slice_max(AUC, n = 4)
+```
+
+Using the composite performance index (40% AUC, 30% Accuracy, 30% F1-Score), GBM on the KDE at 100% and 200% achieved the two highest score (Index = 0.908 and 0.907), followed by XGBoost (Index = 0.898).
+
+Sensitivity analysis evaluated model selection robustness across five different metric weighting schemes (@tbl-sensi). Under the proposed weighting (40% AUC, 30% Accuracy, 30% F1-Score), GBM on KDE at 100% achieved the highest composite index (0.9084). Equal weighting (33% each) produced nearly identical results, with GBM on KDE at 100% scoring 0.9077. When prioritizing AUC (50% weight), GBM on KDE at 200% emerged as optimal (index: 0.9226). F1-heavy weighting (40% F1-Score) favored XGBoost on Copula at 100% (index: 0.9067), representing the only scenario where GBM was not selected as best model. Accuracy-heavy weighting (40% Accuracy) returned to GBM on KDE at 100% (index: 0.9111). GBM remained the top performer under four of five weighting schemes, demonstrating robust superiority regardless of metric prioritization. The KDE augmentation method at 100% or 200% consistently produced the best-performing datasets across most weighting schemes (@tbl-sensi).
+
+```{r}
+#| label: tbl-sensi
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Sensitivity Analysis"
+# ============================================================================
+# SENSITIVITY ANALYSIS: DIFFERENT WEIGHTING SCHEMES
+# ============================================================================
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+# Calculate composite indices with different weights
+sensitivity_analysis <- results_ranked %>%
+  mutate(
+    # Your weights (40-30-30)
+    Index_Original = (0.40 * AUC_norm) + (0.30 * Accuracy_norm) + (0.30 * F1_norm),
+    
+    # Equal weights
+    Index_Equal = (AUC_norm + Accuracy_norm + F1_norm) / 3,
+    
+    # AUC dominant (50-25-25)
+    Index_AUC_Heavy = (0.50 * AUC_norm) + (0.25 * Accuracy_norm) + (0.25 * F1_norm),
+    
+    # F1 dominant (30-30-40) - for imbalanced data
+    Index_F1_Heavy = (0.30 * AUC_norm) + (0.30 * Accuracy_norm) + (0.40 * F1_norm),
+    
+    # Accuracy dominant (30-40-30)
+    Index_Acc_Heavy = (0.30 * AUC_norm) + (0.40 * Accuracy_norm) + (0.30 * F1_norm)
+  )
+
+# Identify top model for each scheme
+top_models <- data.frame(
+  Weighting_Scheme = c(
+    "Proposed ",
+    "Equal",
+    "AUC-Heavy",
+    "F1-Heavy ",
+    "Accuracy-Heavy"
+  ),
+  
+  Weights = c(
+    "(40, 30, 30)",
+    "(33, 33, 33)",
+    "(50, 25, 25",
+    "(30, 30, 40",
+    "(30, 40, 30"
+  ),
+  
+  Best_Model = c(
+    sensitivity_analysis %>% slice_max(Index_Original, n = 1) %>% pull(Model_Clean),
+    sensitivity_analysis %>% slice_max(Index_Equal, n = 1) %>% pull(Model_Clean),
+    sensitivity_analysis %>% slice_max(Index_AUC_Heavy, n = 1) %>% pull(Model_Clean),
+    sensitivity_analysis %>% slice_max(Index_F1_Heavy, n = 1) %>% pull(Model_Clean),
+    sensitivity_analysis %>% slice_max(Index_Acc_Heavy, n = 1) %>% pull(Model_Clean)
+  ),
+  
+  Best_Dataset = c(
+    sensitivity_analysis %>% slice_max(Index_Original, n = 1) %>% pull(Dataset),
+    sensitivity_analysis %>% slice_max(Index_Equal, n = 1) %>% pull(Dataset),
+    sensitivity_analysis %>% slice_max(Index_AUC_Heavy, n = 1) %>% pull(Dataset),
+    sensitivity_analysis %>% slice_max(Index_F1_Heavy, n = 1) %>% pull(Dataset),
+    sensitivity_analysis %>% slice_max(Index_Acc_Heavy, n = 1) %>% pull(Dataset)
+  ),
+  
+  Index_Value = c(
+    max(sensitivity_analysis$Index_Original, na.rm = TRUE),
+    max(sensitivity_analysis$Index_Equal, na.rm = TRUE),
+    max(sensitivity_analysis$Index_AUC_Heavy, na.rm = TRUE),
+    max(sensitivity_analysis$Index_F1_Heavy, na.rm = TRUE),
+    max(sensitivity_analysis$Index_Acc_Heavy, na.rm = TRUE)
+  )
+)
+
+# Create table
+kable(top_models,
+      digits = 4,
+      align = c("l", "l", "l", "l", "c"),
+      col.names = c("Weighting Scheme", "Weight Distribution (AUC,ACC,F1)%", 
+                    "Best Model", "Best Dataset", "Index Value"),
+      
+      booktabs = TRUE) %>%
+  kable_styling(
+    latex_options = c("striped", "hold_position"),
+    font_size = 11,
+    full_width = FALSE
+  ) %>%
+  column_spec(1, bold = TRUE) %>%
+  row_spec(1, bold = TRUE, background = "#E3F2FD")
+
+
+```
+
+### Variable importance, significant predictors and models calibrations
+
+The best statistical model (Bayesian Logistic Regression on KDE at 200%) identified 11 significant predictors (p\<0.05) (@fig-importance). LOXEN treatment showed the strongest risk association (OR: 2.31, 95% CI: 1.45-3.68), indicating 2.3-fold increased odds of complications. Number of children (OR: 1.68, CI: 1.06-2.64), Temperature (OR: 1.61, CI: 1.22-2.13), referral status(OR: 1.51, CI: 1.12-2.04), and gestational age (OR: 1.01, CI: 1.00-1.02) were positive risk factors. Protective factors included positive rhesus factor (OR:0.62, CI:0.39-0.97), cesarean section (OR: 0.74, CI: 0.58-0.95), age ≥35 years (OR: 0.67, CI: 0.46-0.96) and multiple pregnancy (OR: 0.72, CI: 0.56-0.92) (@fig-importance).
+
+The best machine learning model (GBM on KDE at 100%) identified multiple pregnancy as the most important predictor (importance score: 100), followed by pulse rate (82.3), gestational age (71.1), and age group 25-34 (68.2). Diastolic blood pressure (61.4), temperature (60), platelet count (57.5) and cesarean section (55.3) also contributed substantially to predictions (@fig-importance). The divergence in variable rankings between statistical and machine learning approaches reflects their different mechanisms for capturing predictive relationships, with the machine learning model placing greatest emphasis on multiple pregnancy while the statistical model identified LOXEN treatment as most strongly associated with complications.
+
+```{r, fig-importance}
+#| label: fig-importance
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Best Models"
+#| fig-width: 11
+#| fig-height: 8
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+library(caret)
+library(gbm)
+best_ml_model <- readRDS("D:/DiskD/Master_program/Thesis2025/codes/best_ml_model.rds")
+
+
+# Extract importance
+ml_importance <- varImp(best_ml_model, scale = TRUE)$importance %>%
+  rownames_to_column("Variable") %>%
+  rename(Importance = Overall) %>%
+  arrange(desc(Importance)) %>%
+  head(10)  # Top 15
+
+# Clean variable names
+ml_importance <- ml_importance %>%
+  mutate(
+    Variable_Clean = str_replace_all(Variable, "_", " "),
+    Variable_Clean = str_to_title(Variable_Clean)
+  )
+
+# Create plot
+fig_ml_importance <- ggplot(ml_importance, 
+                            aes(x = reorder(Variable_Clean, Importance), 
+                                y = Importance)) +
+  
+  geom_col(fill = "#104E8B", alpha = 0.8, width = 0.6) +
+  
+  geom_text(aes(label = round(Importance, 1)), 
+            hjust = -0.2, size = 3.5, fontface = "bold") +
+  
+   coord_flip() +
+  
+  labs(
+
+    x = NULL,
+    y = "Importance Score (Scaled to 100)"
+  ) +
+  
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
+    plot.subtitle = element_text(size = 10, hjust = 0.5, color = "gray50"),
+    axis.text.y = element_text(size = 10),
+    axis.title.x = element_text(face = "bold", size = 11),
+    # panel.grid.major.y = element_blank(),
+    # panel.grid.minor = element_blank(),
+    # panel.border = element_rect(color = "gray80", fill = NA, size = 1),
+    # plot.caption = element_text(size = 9, color = "gray50", hjust = 1)
+  ) +
+  
+  # Use ylim instead of xlim (because of coord_flip)
+  ylim(0, max(ml_importance$Importance) * 1.15)
+
+best_stat_model <- readRDS("D:/DiskD/Master_program/Thesis2025/codes/best_stat_model.rds")
+
+# Extract significant variables from Bayesian LR
+library(arm)
+
+# Get model summary
+bayesian_summary <- summary(best_stat_model$finalModel)
+
+# Extract coefficients with p-values
+stat_coefs <- as.data.frame(bayesian_summary$coefficients) %>%
+  rownames_to_column("Variable") %>%
+  rename(
+    Coefficient = Estimate,
+    SE = `Std. Error`,
+    z_value = `z value`,
+    p_value = `Pr(>|z|)`
+  ) %>%
+  filter(Variable != "(Intercept)") %>%
+  # FILTER SIGNIFICANT VARIABLES (p < 0.05)
+  filter(p_value < 0.05) %>%
+  arrange(desc(abs(Coefficient)))
+
+# If you have MORE than 15 significant variables, take top 15
+if (nrow(stat_coefs) > 15) {
+  stat_coefs <- stat_coefs %>% head(15)
+}
+
+# Calculate Odds Ratios
+stat_coefs <- stat_coefs %>%
+  mutate(
+    OR = exp(Coefficient),
+    CI_lower = exp(Coefficient - 1.96 * SE),
+    CI_upper = exp(Coefficient + 1.96 * SE),
+    Direction = ifelse(Coefficient > 0, "Risk Factor", "Protective"),
+    Variable_Clean = str_replace_all(Variable, "_", " "),
+    Variable_Clean = str_to_title(Variable_Clean)
+  )
+
+
+# Determine axis limits
+coef_range <- range(stat_coefs$Coefficient)
+x_min <- min(coef_range[1] * 1.3, coef_range[1] - 0.5)
+x_max <- max(coef_range[2] * 1.4, coef_range[2] + 0.5)
+
+# Create plot
+fig_stat_coef <- ggplot(stat_coefs, 
+                        aes(x = reorder(Variable_Clean, abs(Coefficient)), 
+                            y = Coefficient,
+                            fill = Direction)) +
+  
+  # Bars
+  geom_col(alpha = 0.8, width = 0.7) +
+  
+  # Zero line
+  geom_hline(yintercept = 0, linetype = "solid", color = "black", linewidth = 1) +
+  
+  # OR labels with confidence intervals
+  geom_text(aes(label = sprintf("OR: %.2f\n(%.2f-%.2f)", OR, CI_lower, CI_upper),
+                y = Coefficient + ifelse(Coefficient > 0, 
+                                         max(abs(Coefficient)) * 0.20,
+                                         -max(abs(Coefficient)) * 0.20)),
+            size = 2.8, fontface = "bold", color = "gray20", lineheight = 0.9) +
+  
+  # Colors
+  scale_fill_manual(
+    values = c("Risk Factor" = "#C1121B", "Protective" = "#458B74"),
+    name = "Effect"
+  ) +
+  
+  # Expand y-axis
+  scale_y_continuous(
+    limits = c(x_min, x_max),
+    expand = expansion(mult = c(0.05, 0.05))
+  ) +
+  
+  coord_flip() +
+  
+  labs(
+    x = NULL,
+    y = "Coefficient (Log Odds Ratio)",
+    caption = "Only variables with p < 0.05 shown. Error bars represent 95% CI."
+  ) +
+  
+  theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
+    axis.text.y = element_text(size = 10),
+    axis.title.x = element_text(face = "bold", size = 9),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    plot.caption = element_text(size = 8, color = "gray50", hjust = 0)
+  )
+pp <- grid.arrange(fig_stat_coef, fig_ml_importance,nrow= 1)
+print(pp)
+
+
+
+```
+
+```{r, calib-computation}
+#| message: false
+#| warning: false
+#| include: false
+library(caret)
+library(ggplot2)
+library(dplyr)
+
+# Load your saved models
+gbm_model <-  readRDS("D:/DiskD/Master_program/Thesis2025/codes/best_ml_model.rds")
+bayesian_model <- readRDS("D:/DiskD/Master_program/Thesis2025/codes/best_stat_model.rds")  
+
+# Load your test data
+# test_data should have your predictors and MCOMPLICATIONS outcome
+
+# Get predicted probabilities
+gbm_probs <- predict(gbm_model, newdata = test_data, type = "prob")[, "YES"]
+bayesian_probs <- predict(bayesian_model, newdata = test_data, type = "prob")[, "YES"]
+
+# Actual outcomes (0/1)
+actual <- ifelse(test_data$MCOMPLICATIONS == "YES", 1, 0)
+
+library(rms)
+library(CalibrationCurves)
+
+# Function to create calibration data
+create_calibration_data <- function(predicted, actual, n_bins = 10) {
+  # Create bins
+  bins <- cut(predicted, breaks = quantile(predicted, probs = seq(0, 1, length.out = n_bins + 1)),
+              include.lowest = TRUE)
+  
+  # Calculate observed and predicted proportions per bin
+  calib_data <- data.frame(
+    predicted = predicted,
+    actual = actual,
+    bin = bins
+  ) %>%
+    group_by(bin) %>%
+    summarise(
+      mean_predicted = mean(predicted),
+      observed_prop = mean(actual),
+      n = n(),
+      .groups = "drop"
+    )
+  
+  return(calib_data)
+}
+
+# Create calibration data
+gbm_calib <- create_calibration_data(gbm_probs, actual, n_bins = 10)
+bayesian_calib <- create_calibration_data(bayesian_probs, actual, n_bins = 10)
+
+
+# Hosmer-Lemeshow test function
+hosmer_lemeshow <- function(predicted, actual, g = 10) {
+  # Create groups
+  breaks <- quantile(predicted, probs = seq(0, 1, length.out = g + 1))
+  groups <- cut(predicted, breaks = breaks, include.lowest = TRUE)
+  
+  # Observed and expected in each group
+  obs_exp <- data.frame(
+    predicted = predicted,
+    actual = actual,
+    group = groups
+  ) %>%
+    group_by(group) %>%
+    summarise(
+      observed = sum(actual),
+      expected = sum(predicted),
+      n = n(),
+      .groups = "drop"
+    )
+  
+  # Chi-square statistic
+  chi_sq <- sum((obs_exp$observed - obs_exp$expected)^2 / 
+                  (obs_exp$expected * (1 - obs_exp$expected / obs_exp$n)))
+  
+  # P-value (df = g - 2)
+  p_value <- 1 - pchisq(chi_sq, df = g - 2)
+  
+  return(list(
+    chi_square = chi_sq,
+    df = g - 2,
+    p_value = p_value,
+    groups_data = obs_exp
+  ))
+}
+
+# Perform Hosmer-Lemeshow test
+hl_gbm <- hosmer_lemeshow(gbm_probs, actual, g = 10)
+hl_bayesian <- hosmer_lemeshow(bayesian_probs, actual, g = 10)
+
+
+
+# Calibration slope and intercept
+# Ideal: intercept = 0, slope = 1
+
+# GBM
+calib_model_gbm <- glm(actual ~ gbm_probs, family = binomial)
+gbm_intercept <- coef(calib_model_gbm)[1]
+gbm_slope <- coef(calib_model_gbm)[2]
+
+# Bayesian
+calib_model_bayesian <- glm(actual ~ bayesian_probs, family = binomial)
+bayesian_intercept <- coef(calib_model_bayesian)[1]
+bayesian_slope <- coef(calib_model_bayesian)[2]
+
+
+
+# Brier Score: measures accuracy of probabilistic predictions
+# Lower is better, range [0, 1]
+
+brier_score <- function(predicted, actual) {
+  mean((predicted - actual)^2)
+}
+
+# Calculate Brier scores
+brier_gbm <- brier_score(gbm_probs, actual)
+brier_bayesian <- brier_score(bayesian_probs, actual)
+
+# Brier Skill Score (relative to baseline)
+baseline_prob <- mean(actual)
+brier_baseline <- mean((baseline_prob - actual)^2)
+
+bss_gbm <- 1 - (brier_gbm / brier_baseline)
+bss_bayesian <- 1 - (brier_bayesian / brier_baseline)
+
+```
+
+@tbl-calibration presents calibration assessment metrics for the best performing models. The GBM model demonstrated good calibration according to the Hosmer-Lemeshow test (χ² = 8.936, p = 0.348), indicating no significant departure from perfect calibration across deciles of predicted risk. In contrast, the Bayesian logistic regression showed evidence of miscalibration (χ² = 17.074, p = 0.029), though visual inspection of the calibration plot (@fig-calib) suggests this may reflect minor deviations rather than severe miscalibration.
+
+```{r, fig-calib}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Calibration Plot: GBM and Bayesian Logistic Regression"
+#| label: fig-calib
+# Plot calibration curves
+p_calib <- ggplot() +
+  # Perfect calibration line
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", 
+              color = "black", size = 1) +
+  
+  # GBM calibration
+  geom_line(data = gbm_calib, 
+            aes(x = mean_predicted, y = observed_prop, color = "GBM"),
+            size = 1.2) +
+  geom_point(data = gbm_calib,
+             aes(x = mean_predicted, y = observed_prop, color = "GBM"),
+             size = 3) +
+  
+  # Bayesian calibration
+  geom_line(data = bayesian_calib,
+            aes(x = mean_predicted, y = observed_prop, color = "Bayesian LR"),
+            size = 1.2) +
+  geom_point(data = bayesian_calib,
+             aes(x = mean_predicted, y = observed_prop, color = "Bayesian LR"),
+             size = 3) +
+  
+  scale_color_manual(values = c("GBM" = "#9D4EDD", "Bayesian LR" = "#0077B6")) +
+  
+  labs(
+    x = "Predicted Probability",
+    y = "Observed Proportion",
+    color = "Model"
+  ) +
+  
+  coord_fixed(ratio = 1, xlim = c(0, 1), ylim = c(0, 1)) +
+  
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", size = 14),
+    panel.grid.minor = element_blank()
+  )
+
+print(p_calib)
+```
+
+```{r, tbl-calibration}
+#| label: tbl-calibration
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Calibration Assessment of Best Performing Models"
+
+
+library(knitr)
+library(kableExtra)
+library(dplyr)
+
+# Calibration metrics with your actual values
+calibration_data <- tibble(
+  Model = c("GBM (KDE 100%)", "Bayesian LR (KDE 200%)"),
+  
+  # Hosmer-Lemeshow
+  `H-L χ²` = c(8.936, 17.074),
+  `H-L p` = c(0.3477, 0.0294),
+  Status = c("Good", "Poor*"),
+  
+  # Calibration in large
+  Intercept = c(-1.890, -2.478),
+  Slope = c(3.280, 3.711),
+  
+  # Brier
+  Brier = c(0.2149, 0.2305),
+  BSS = c(0.046, -0.024)
+)
+
+calibration_data %>%
+  mutate(
+    `H-L χ²` = sprintf("%.3f", `H-L χ²`),
+    `H-L p` = sprintf("%.4f", `H-L p`),
+    Intercept = sprintf("%.3f", Intercept),
+    Slope = sprintf("%.3f", Slope),
+    Brier = sprintf("%.4f", Brier),
+    BSS = sprintf("%.3f", BSS)
+  ) %>%
+  kable(
+    align = c("l", rep("c", 7)),
+    format = "latex",
+    booktabs = TRUE,
+    escape = FALSE
+  ) %>%
+  kable_styling(
+    latex_options = c("striped", "hold_position"),
+    font_size = 9,
+    full_width = FALSE
+  ) %>%
+  add_header_above(c(" " = 1, "Hosmer-Lemeshow Test" = 3, 
+                     "Calibration in Large" = 2, "Brier Score" = 2),
+                   escape = FALSE) %>%
+  column_spec(1, bold = TRUE, width = "3.5cm") %>%
+  footnote(
+    general = c(
+      "H-L: Hosmer-Lemeshow goodness-of-fit test (p > 0.05 indicates good calibration)",
+      "Ideal calibration: Intercept = 0, Slope = 1; Negative intercept indicates overprediction",
+      "Slope > 1 indicates underfitting (predictions too moderate)",
+      "BSS: Brier Skill Score (> 0 indicates improvement over baseline prevalence of 35.1\\%)",
+      "Baseline Brier score = 0.2251",
+      "*Statistical significance may reflect minor deviations rather than clinical miscalibration"
+    ),
+    threeparttable = TRUE,
+    escape = FALSE
+  )
+```
+
+\newpage
+
+# Chapter 5: Discussion
+
+## Principal findings
+
+This study compared statistical and machine learning approaches for predicting maternal complications in 748 women with severe preeclampsia and eclampsia in Benin. Our principal findings reveal that both modeling approaches achieved moderate but suboptimal performance, with no statistically significant differences in AUC (p=0.194) or accuracy (p=0.556), though machine learning models demonstrated superior F1-scores (p=0.028) (@tbl-test). The best performing model was Gradient Boosting Machine on KDE-augmented data (composite index: 0.908), achieving AUC of 0.663 and accuracy of 0.691 (@tbl-sensi, @fig-combined), which remained below the conventional clinical threshold of 0.70 for reliable prediction tools.
+
+The modest predictive performance observed in our study aligns with findings from other low-resource settings. [@antwi2017] reported AUC values of 0.60-0.77 for preeclampsia prediction models in Ghana. This suggests inherent challenges in predicting complications from hypertensive disorders in resource-limited contexts, where data quality, limited biomarkers, and unmeasured confounders may constrain model performance. Our finding that machine learning models did not substantially outperform statistical approaches (@fig-combined) contrasts with some high-income country studies where XGboost achieved AUC \>0.90 ([@li2021]), but supports recent systematic reviews indicating that complex algorithms do not consistently improve prediction in settings with limited predictor availability [@kleinrouweler2014].
+
+Data augmentation using KDE and Copula methods addressed class imbalance (@fig-des2: 65% no complications vs 35% complications) but did not dramatically enhance model performance. While augmentation improved F1-scores by enabling better sensitivity-specificity balance, AUC and accuracy remained relatively stable across initial, KDE, and Copula datasets at both 100% and 200% augmentation levels (@fig-statm, @fig-ml). But we can remark that Gaussian Copula augmentation specifically enhances sensitivity for detecting adverse maternal outcomes, achieving a 21% improvement over the initial data (tbl-senAugmen ). The mechanism behind this enhancement likely stems from the Copula's ability to preserve multivariate dependencies between clinical variables. Adverse maternal outcomes in severe preeclampsia and eclampsia arise from complex interactions between risk factors such as blood pressure, proteinuria, and gestational age [@citation]. By maintaining these correlation structures in synthetic data, Copula augmentation enables models to learn the subtle multivariate patterns characteristic of adverse outcomes, thereby improving sensitivity.
+
+This suggests that synthetic data generation preserved distributional characteristics without introducing spurious patterns, consistent with findings by [@fernández2018] on imbalanced datasets. However, the persistent modest performance indicates that class imbalance was not the primary limitation, rather, the available clinical predictors may lack sufficient discriminatory power for this outcome.
+
+Variable importance analysis revealed multiple pregnancy, pulse rate, and gestational age as key predictors in the best machine learning model, while the best statistical model identified LOXEN treatment (OR: 2.31, 95% CI: 1.45-3.68), diastolic blood pressure (OR: 1.61, 95% CI: 1.22-2.13), and number of children (OR: 1.68, 95% CI: 1.06-2.64) as significant risk factors (@fig-importance). The prominence of hemodynamic parameters (pulse, diastolic BP) aligns with pathophysiological understanding of preeclampsia progression and supports findings from previous studies ([@jhee2019]; [@ukah2017]). The divergence between statistical and ML variable rankings reflects methodological differences: logistic regression identifies marginal associations (holding other variables constant), while GBM captures predictive utility (including interactions). LOXEN's strong OR likely reflects confounding by indication, women with severe disease received treatment, rather than causal effect.Similar treatment-outcome associations have been documented in observational preeclampsia studies ([@magee2014]), where medication use serves as a proxy for disease severity rather than a causal risk factor. Multiple pregnancy's high importance in GBM may reflect complex interactions with hemodynamic variables that logistic regression cannot capture without explicit interaction terms.
+
+The low sensitivity (15-33%) but high specificity (82-98%) observed across models (@tbl-ml, @tbl-sm-perf) reflects the optimization toward overall accuracy rather than balanced detection. This pattern is particularly pronounced in statistical models, where conventional logistic regression achieved high NPV (66-68%) but failed to identify most complication cases. The significantly higher F1-scores in machine learning models (μ=0.291 vs 0.239, p=0.028) (@fig-combined) demonstrate better handling of this imbalance through ensemble methods and adaptive weighting, though absolute performance remained suboptimal for clinical deployment.
+
+While our primary objective focused on comparing discriminative performance between statistical and machine learning approaches, we also assessed calibration to provide a comprehensive evaluation of model performance (@tbl-calibration). Calibration analysis revealed that both model classes demonstrated limitations in providing well-calibrated probability estimates (calibration slopes: 3.28 for GBM, 3.71 for Bayesian LR), indicating that while these models successfully rank patients by risk (discrimination), their absolute risk estimates would require recalibration before clinical deployment. This finding aligns with known challenges in achieving both good discrimination and calibration from limited sample sizes.
+
+## Clinical implication
+
+Despite modest performance metrics, this study provides important insights for maternal health surveillance in low-resource settings. First, the identification of readily available clinical predictors, pulse rate, blood pressure, and multiple pregnancy (@fig-importance), that contribute meaningfully to risk stratification suggests potential for simple triage tools. Even models with AUC of 0.63-0.66 can support clinical decision-making when integrated with existing protocols, particularly for identifying very high-risk patients requiring immediate referral or intensive monitoring (Kleinrouweler et al., 2016). In resource-constrained settings like Benin, where advanced laboratory testing and imaging are often unavailable, prediction models using only vital signs and obstetric history may enhance risk stratification at primary care level.
+
+The finding that cesarean section showed protective association (OR: 0.62, 95% CI: 0.39-0.97) (@fig-importance) warrants careful interpretation. This likely reflects appropriate obstetric intervention in response to deteriorating maternal condition, with timely delivery preventing progression to complications. [@vogel2015] documented similar associations in sub-Saharan Africa, where cesarean delivery for maternal indications reduced severe morbidity. Similarly, the protective effect of referral status ( @tbl-des1 , @fig-des3) and age ≥35 years may indicate unmeasured confounding related to care-seeking behavior and healthcare provider vigilance. These findings underscore the importance of ensuring access to emergency obstetric care and maintaining high clinical suspicion in referred and older patients, even when routine risk scores suggest lower probability of complications.
+
+The complication profile observed, with admission to Maternal Intensive Care Unit (48.9%) and eclampsia (42.3%) being most frequent (@fig-des2),highlights the advanced disease stage at presentation in our setting. This late presentation limits the predictive window for prevention and suggests that prediction models alone cannot address the underlying delays in recognition and referral that characterize maternal morbidity in low-resource contexts. Effective reduction of complications from severe preeclampsia requires both improved prediction tools and strengthened health systems to enable earlier detection and intervention, consistent with WHO (2014) recommendations for integrated approaches to reducing maternal mortality in sub-Saharan Africa.
+
+Finally, the absence of slight machine learning superiority over conventional logistic regression ( @tbl-test) suggests that implementing complex algorithms may not be justified in routine clinical practice, particularly given computational requirements and interpretability challenges. Logistic regression models achieving comparable performance (@tbl-test) offer greater transparency, easier implementation at point of care, and clearer communication of risk to patients and providers. This finding supports recent calls for pragmatic, interpretable prediction tools in maternal health (Kleinrouweler et al., 2016; Ukah et al., 2018), where clinician trust and actionable decision support outweigh marginal performance gains from algorithmic complexity.
+
+## Limitations and future works
+
+While this study provides valuable insights, certain limitations should be acknowledged. The sample size of 748 women, while adequate for model development, limits statistical power and generalizability. The single-center design from one tertiary hospital restricts external validity, as patient characteristics and clinical protocols may differ across facilities. Finally, lack of prospective validation means real-world clinical performance remains uncertain. Future research should address these limitations through several approaches. Prospective validation in multiple healthcare facilities across different regions is essential to confirm performance and generalizability. Investigating ensemble approaches that combine Copula's sensitivity enhancement with KDE's overall quality could optimize performance. Integration of these models into electronic health record systems and evaluation of their impact on clinical decision-making would demonstrate practical utility. Finally, cost-effectiveness analyses comparing implementation strategies would inform policy decisions regarding resource allocation for maternal health programs in low-resource settings, ensuring investments translate into improved care and reduced mortality.
+
+\newpage
+
+# Chapter 6: Conclusion
+
+This study compared statistical and machine learning models for predicting maternal complications in severe preeclampsia and eclampsia in Benin, and evaluated synthetic data augmentation effects. Our findings demonstrate that machine learning and statistical approaches showed comparable discrimination ability, with machine learning achieving better balanced performance. The best model was Gradient Boosting Machine trained on KDE-augmented data, though performance remained below clinical thresholds. This modest predictive accuracy reflects inherent challenges in resource-limited settings where limited biomarkers and incomplete data constrain model performance.
+
+Data augmentation revealed method-specific effects: Gaussian Copula significantly improved sensitivity by preserving complex variable relationships, while KDE maintained better overall quality. These distinct strengths suggest practical implementation strategies based on clinical priorities. For screening applications where missing high-risk cases is costly, Copula-augmented models are optimal. For comprehensive assessment requiring balanced performance, GBM-KDE models are preferable.
+
+These findings provide evidence-based guidance for implementing prediction models in similar resource-limited contexts. A two-stage approach combining Copula-based screening with GBM-KDE confirmatory assessment may offer optimal clinical utility. Future research should focus on prospective validation, exploration of additional predictors, and cost-effectiveness analysis to inform deployment in maternal health programs. Substantially improving prediction may require enhanced data collection infrastructure beyond algorithmic advances alone.
+
+\newpage
+
+# Appendix
+
+\newpage
+
+# References

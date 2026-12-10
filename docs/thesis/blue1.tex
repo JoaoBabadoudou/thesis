@@ -1,0 +1,2596 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+12.5pt,
+letterpaper,
+DIV=11,
+numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+\usepackage{unicode-math} % this also loads fontspec
+\defaultfontfeatures{Scale=MatchLowercase}
+\defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+% xetex/luatex font selection
+\setmainfont{TeX Gyre Termes}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+	\usepackage[]{microtype}
+	\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+	\IfFileExists{parskip.sty}{%
+		\usepackage{parskip}
+	}{% else
+		\setlength{\parindent}{0pt}
+		\setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+	\KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}{
+	\@ifstar
+	\xxxParagraphStar
+	\xxxParagraphNoStar
+}
+\newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+\newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}{
+	\@ifstar
+	\xxxSubParagraphStar
+	\xxxSubParagraphNoStar
+}
+\newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+\newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+	\sbox\pandoc@box{#1}%
+	\Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+	\Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+	\ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+	\ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+	\else\usebox{\pandoc@box}%
+	\fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+	\begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+% allow citations to break across lines
+\let\@cite@ofmt\@firstofone
+% avoid brackets around text for \cite:
+\def\@biblabel#1{}
+\def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+{\begin{list}{}{%
+			\setlength{\itemindent}{0pt}
+			\setlength{\leftmargin}{0pt}
+			\setlength{\parsep}{0pt}
+			% turn on hanging indent if param 1 is 1
+			\ifodd #1
+			\setlength{\leftmargin}{\cslhangindent}
+			\setlength{\itemindent}{-1\cslhangindent}
+			\fi
+			% set entry spacing
+			\setlength{\itemsep}{#2\baselineskip}}}
+	{\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+	\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+
+
+
+\usepackage{amsmath}      % Core math environments (align, split, etc.)
+\usepackage{amssymb}      % Extended math symbols (ℝ, ∞, etc.)
+\usepackage{amsfonts}     % Additional fonts for math
+\usepackage{mathtools}    % Enhancements to amsmath
+\usepackage{bm}           % Bold math symbols
+
+
+\usepackage{setspace}
+\onehalfspacing
+
+
+
+\usepackage{fancyhdr} % For headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE]{\emph{\rightmark}}
+\fancyhead[LO]{\emph{\leftmark}}
+\fancyhead[LE,RO]{\thepage}
+\usepackage{hyperref} % Load hyperref last
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue
+}
+\setlength{\parindent}{15pt} % Paragraph indentation
+\numberwithin{equation}{section}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+	\ifdefined\contentsname
+	\renewcommand*\contentsname{Table of contents}
+	\else
+	\newcommand\contentsname{Table of contents}
+	\fi
+	\ifdefined\listfigurename
+	\renewcommand*\listfigurename{List of Figures}
+	\else
+	\newcommand\listfigurename{List of Figures}
+	\fi
+	\ifdefined\listtablename
+	\renewcommand*\listtablename{List of Tables}
+	\else
+	\newcommand\listtablename{List of Tables}
+	\fi
+	\ifdefined\figurename
+	\renewcommand*\figurename{Figure}
+	\else
+	\newcommand\figurename{Figure}
+	\fi
+	\ifdefined\tablename
+	\renewcommand*\tablename{Table}
+	\else
+	\newcommand\tablename{Table}
+	\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+	pdftitle={Predicting adverse maternal outcomes in severe preeclampsia and eclampsia: a case study in a tertiary hospital},
+	pdfauthor={Joao BABADOUDOU},
+	colorlinks=true,
+	linkcolor={blue},
+	filecolor={Maroon},
+	citecolor={Blue},
+	urlcolor={Blue},
+	pdfcreator={LaTeX via pandoc}}
+
+
+\title{Predicting adverse maternal outcomes in severe preeclampsia and
+	eclampsia: a case study in a tertiary hospital}
+\author{Joao BABADOUDOU}
+\date{}
+\begin{document}
+	\maketitle
+	
+	\renewcommand*\contentsname{Table of contents}
+	{
+		\hypersetup{linkcolor=}
+		\setcounter{tocdepth}{3}
+		\tableofcontents
+	}
+	\listoffigures
+	\listoftables
+	
+	\newpage
+	
+	\section{Chapter 1: Introduction}\label{intro}
+	
+	\subsection{Problmatic and justification}\label{prob}
+	
+	Preeclampsia is a hypertensive disorder unique to pregnancy, responsible
+	for approximately 14\% of maternal deaths and 10-25\% of perinatal
+	deaths worldwide {[}\citeproc{ref-bokuda2023}{1}{]}.In Benin's
+	Atlantique Department, from 2019 to 2022, severe preeclampsia and its
+	complications accounted for 20.65\% of maternal
+	deaths{[}\citeproc{ref-y.s.vodouhe2025}{2}{]}. This complex condition,
+	affecting multiple bodily systems, is diagnosed by the sudden onset of
+	hypertension after 20 weeks of gestation, combined with at least one
+	other related complication such as proteinuria, maternal organ
+	dysfunction, or uteroplacental dysfunction
+	{[}\citeproc{ref-dimitriadis2023}{3}{]}. It exclusively occurs when a
+	placenta is present or was recently present and is classified as preterm
+	(delivery before 37 weeks), term (delivery at or after 37 weeks), or
+	postpartum preeclampsia {[}\citeproc{ref-dimitriadis2023}{3}{]}.
+	Characterized by high blood pressure and protein in the urine,
+	preeclampsia can lead to severe complications, including organ damage,
+	premature birth, and increased maternal and fetal mortality.
+	
+	This disorder remains one of the leading causes of maternal and
+	perinatal morbidity and mortality, especially in low- and middle-income
+	countries
+	{[}\citeproc{ref-obstetricsandgynaecologystatespecialisthospitalgombe.2022}{4}{]},
+	where timely diagnosis and effective treatment are often lacking. Given
+	these high stakes, extensive research has been conducted globally,
+	including studies by {[}\citeproc{ref-wang2025}{5}{]},
+	{[}\citeproc{ref-han2024}{6}{]}, {[}\citeproc{ref-mulla2007}{7}{]},
+	{[}\citeproc{ref-melesse2025}{8}{]}, {[}\citeproc{ref-okoror2018}{9}{]},
+	and {[}\citeproc{ref-meugene2020}{10}{]}. These studies have primarily
+	explored factors influencing the risk of complications for both early
+	and late onset {[}\citeproc{ref-jhee2019a}{11}{]}, the impact of
+	treatments on pregnancy outcomes {[}\citeproc{ref-berhan2015}{12}{]},
+	and the development of predictive models for complications. The majority
+	of this research employs prospective, retrospective, and cohort study
+	designs, utilizing models such as logistic regression
+	{[}\citeproc{ref-veronique2022}{13}{]}, fullPIERS and miniPIERS for
+	predicting adverse maternal outcomes {[}\citeproc{ref-ukah2017}{14}{]},
+	Support Vector Machines (SVM) {[}\citeproc{ref-zhang2025}{15}{]}, and
+	other machine learning approaches.
+	
+	Nevertheless, many predictors in these models rely on costly or
+	inaccessible measurements, hindering their implementation in
+	resource-constrained environments and exacerbating disparities in
+	mortality rates, which are up to 40 times higher in the least developed
+	countries than in Europe {[}\citeproc{ref-tesfahun2023}{16}{]}. In such
+	settings, women with severe preeclampsia or eclampsia frequently present
+	at tertiary facilities in advanced stages, often requiring urgent
+	delivery {[}\citeproc{ref-ngowa2015}{17}{]}. This delays risk
+	stratification and strains providers' capacity to deliver targeted
+	care.Moreover,inherent class imbalance in maternal health datasets,
+	where adverse outcomes are relatively rare, poses substantial challenges
+	for traditional predictive modeling
+	approaches{[}\citeproc{ref-ranjbar2024}{18},
+	\citeproc{ref-antwi2017}{19}{]}.
+	
+	To address this gap, we propose finding out suited and context-adapted
+	predictive models for use in major referral hospitals. Specifically, our
+	study will compare machine learning approach with traditional
+	statistical models, using retrospective data from a reference hospital
+	in Benin to assess performance. The core research question is: Which
+	modeling approach (statistical vs machine learning) provides optimal
+	performance for maternal complications prediction when addressing class
+	imbalance through synthetic data augmentation? Answering this question
+	could facilitate earlier risk identification in high-pressure emergency
+	settings and enhance care in resource-limited areas.
+	
+	\subsection{Objectives}\label{obj}
+	
+	The principal objective of this research is to compare the predictive
+	performance of statistical models versus machine learning models for
+	maternal complications in the context of severe preeclampsia and
+	eclampsia. For reaching this out, let's:
+	
+	\begin{itemize}
+		\item
+		estimate the predictive models using statistical model
+		\item
+		estimate the predictive models using machine learnings model
+		\item
+		compare both models using performance metrics
+	\end{itemize}
+	
+	\subsection{Hypothesis}\label{hypo}
+	
+	Based on the objectives of the study, the following hypotheses are
+	proposed:
+	
+	\begin{itemize}
+		\item
+		Statistical models (Logistic Regression, Ridge Regression, Bayesian
+		Logistic Regression, and LogitBoost) can accurately predict maternal
+		complications in severe preeclampsia and eclampsia with clinically
+		acceptable performance (AUC ≥ 0.70)
+		\item
+		Machine learning models (XGBoost, GBM, Random Forest, SVM, and
+		Artificial Neural Networks) can accurately predict maternal
+		complications in severe preeclampsia and eclampsia with clinically
+		acceptable performance (AUC ≥ 0.70).
+		\item
+		Machine learning models demonstrate better balance between precision
+		and recall (F1-Score) compared to statistical models for predicting
+		maternal complications.
+	\end{itemize}
+	
+	\newpage
+	
+	\section{Chapter 2: Literature
+		review}\label{chapter-2-literature-review}
+	
+	\subsection{Introduction}\label{introduction}
+	
+	Preeclampsia and eclampsia remain leading causes of maternal morbidity
+	and mortality worldwide, especially in low- and middle-income countries.
+	Understanding the factors associated with adverse maternal outcomes is
+	critical for early intervention and clinical decision-making.\\
+	This chapter reviews existing literature on the clinical aspects of
+	preeclampsia and eclampsia, known predictors of adverse outcomes, and
+	recent advances in predictive modeling within maternal health. It
+	concludes by identifying the research gap that motivates the present
+	study.
+	
+	\subsection{Preeclampsia and Eclampsia: Clinical and Epidemiological
+		Overview}\label{preeclampsia-and-eclampsia-clinical-and-epidemiological-overview}
+	
+	Preeclampsia is a high blood pressure disorder that typically develops
+	after 20 weeks into pregnancy, diagnosed based on the onset of
+	hypertension (blood pressure ≥140/90 mm Hg) and proteinuria (≥0.3 g/24
+	hours) {[}\citeproc{ref-who2025}{20}{]}, while eclampsia is defined as
+	the occurrence of new-onset grand mal seizures in women with
+	preeclampsia {[}\citeproc{ref-newman2024}{21}{]}. According to the
+	American College of Obstetricians and Gynecologists (ACOG), preeclampsia
+	is a disorder of pregnancy associated with new-onset hypertension,
+	usually with accompanying proteinuria, which occurs most often after 20
+	weeks of gestation and frequently near term
+	{[}\citeproc{ref-karrar2025}{22}{]}. The pathophysiology of these
+	conditions involves a two-stage process: initial abnormal placentation
+	resulting from insufficient cytotrophoblast invasion of spiral arteries
+	leads to reduced placental perfusion, which subsequently triggers the
+	release of placental antiangiogenic factors such as soluble fms-like
+	tyrosine kinase-1 (sFlt-1) and soluble endoglin into the maternal
+	circulation, causing widespread maternal endothelial dysfunction
+	{[}\citeproc{ref-tomimatsu2019}{23}{]}. This endothelial dysfunction
+	results in enhanced formation of vasoconstrictors like endothelin and
+	thromboxane{[}\citeproc{ref-granger2001}{24}{]}, increased vascular
+	sensitivity to angiotensin II, and decreased formation of vasodilators
+	such as nitric oxide and prostacyclin, ultimately causing hypertension
+	by impairing renal-pressure natriuresis and increasing total peripheral
+	resistance. Common maternal complications include eclampsia, HELLP
+	syndrome (hemolysis, elevated liver enzymes, and low platelets),
+	pulmonary edema, acute kidney injury, hepatocellular injury,
+	thrombocytopenia, cerebrovascular accident, and placental abruption
+	{[}\citeproc{ref-nankali2013}{25}{]}, while fetal complications
+	encompass intrauterine growth restriction, oligohydramnios, preterm
+	birth, and stillbirth{[}\citeproc{ref-dulay2024}{26}{]}. Globally,
+	preeclampsia affects 2-8\% of pregnancies worldwide, with approximately
+	46,000 maternal deaths and around 500,000 fetal or newborn deaths
+	annually, and preeclampsia and eclampsia are responsible for
+	approximately 10\% of maternal deaths in Asia and Africa, and 25\% in
+	Latin America {[}\citeproc{ref-who2025}{20}{]}. The burden is
+	disproportionately higher in low-resource settings, where rates of
+	eclampsia, maternal complications, and maternal mortality remain high
+	primarily due to lack of prenatal care, lack of access to hospital care,
+	lack of resources, and inappropriate diagnosis and management
+	{[}\citeproc{ref-ghulmiyyah2012}{27}{]}, and over 99\% of maternal
+	deaths due to hypertensive disorders of pregnancy occur in low- and
+	middle-income countries with a higher incidence of progression to
+	eclampsia {[}\citeproc{ref-atluri2023}{28}{]}. Infants from preeclamptic
+	mothers have significantly higher incidence of prematurity, low birth
+	weight, respiratory distress syndrome, neonatal intensive care unit
+	admissions, and increased perinatal mortality
+	{[}\citeproc{ref-karrar2025}{22}, \citeproc{ref-kalambe2024}{29}{]},
+	with mothers diagnosed with preeclampsia/eclampsia being at four times
+	the risk of maternal death compared to mothers without these conditions
+	PLOS.
+	
+	\subsection{Determinants and Predictors of Adverse Maternal
+		Outcomes}\label{determinants-and-predictors-of-adverse-maternal-outcomes}
+	
+	\subsubsection{Clinical and Demographic Risk
+		Factors}\label{clinical-and-demographic-risk-factors}
+	
+	Multiple studies have identified a constellation of clinical and
+	demographic factors that significantly increase the risk of adverse
+	maternal outcomes in preeclampsia and eclampsia. Advanced maternal age
+	(\textgreater35 years) has consistently emerged as a significant
+	predictor, with studies from China demonstrating that women older than
+	35 years face increased risks of
+	preeclampsia{[}\citeproc{ref-zhang2025}{15},
+	\citeproc{ref-chai2025}{30}{]}. Similarly, age extremes at both ends of
+	the spectrum present elevated risks, with teenagers showing particularly
+	high prevalence of eclampsia at 29\% in Nigerian populations
+	{[}\citeproc{ref-okoror2018}{9}{]}, while women above 34 years
+	demonstrated a 10.5-fold increased odds of adverse maternal outcomes
+	{[}\citeproc{ref-getaneh2021}{31}{]}.
+	
+	Parity status represents another critical determinant, with nulliparous
+	women consistently showing higher susceptibility to hypertensive
+	disorders of pregnancy. The study by
+	{[}\citeproc{ref-veronique2022}{13}{]} in Benin identified nulliparity
+	as a significant risk factor, while research from Cameroon reported that
+	61.7\% of severe preeclampsia cases occurred in pauciparous women
+	{[}\citeproc{ref-ngowa2015}{17}{]}. The protective effect of multiparity
+	appears to diminish when combined with other risk factors, as
+	demonstrated by Ethiopian studies where parity greater than 4 was
+	associated with an 8.3-fold increased risk of unfavorable perinatal
+	outcomes when severe preeclampsia was present
+	{[}\citeproc{ref-melese2019}{32}{]}.
+	
+	Socioeconomic and educational factors profoundly influence maternal
+	outcomes. Women with no formal education or low educational status
+	demonstrated a 4.5-fold increased risk of adverse maternal outcomes
+	compared to those with higher education in Ethiopian referral hospitals
+	{[}\citeproc{ref-melesse2025}{8}{]}. Geographic residence also plays a
+	crucial role, with rural residence conferring a 2.1-fold higher risk of
+	adverse outcomes compared to urban dwelling
+	{[}\citeproc{ref-melesse2025}{8}{]}. These disparities are further
+	compounded by inadequate prenatal care, which emerged as the strongest
+	independent predictor of eclampsia in Moroccan populations, with an odds
+	ratio of 8.96 {[}\citeproc{ref-rebahi2018}{33}{]}.
+	
+	\subsubsection{Medical and Obstetric
+		History}\label{medical-and-obstetric-history}
+	
+	Pre-existing medical conditions substantially elevate the risk of
+	adverse maternal outcomes in preeclampsia. Chronic hypertension,
+	diabetes mellitus, and systemic lupus erythematosus are well-established
+	risk factors incorporated into predictive models
+	{[}\citeproc{ref-zhang2025}{15}{]}. The presence of chronic hypertension
+	increases the risk of preeclampsia by threefold or more, while severe
+	anemia (hematocrit \textless35\%) demonstrated significant association
+	with eclampsia development {[}\citeproc{ref-rebahi2018}{33}{]}.
+	Interestingly, even blood group typing has shown relevance, with O blood
+	group independently associated with increased preeclampsia risk in
+	Sudanese populations {[}\citeproc{ref-elmugabil2016}{34}{]}.
+	
+	Prior obstetric complications, particularly a history of preeclampsia in
+	previous pregnancies, represent one of the strongest predictors of
+	recurrence and adverse outcomes. Studies from Ethiopia identified
+	previous history of preeclampsia as a significant associated factor
+	{[}\citeproc{ref-tesfahun2023}{16}{]}, while a history of abortion
+	increased the odds of adverse maternal outcomes by 3.5-fold
+	{[}\citeproc{ref-melesse2025}{8}{]}. Multiple pregnancies and assisted
+	reproductive technology also contribute to elevated risk profiles, with
+	twin pregnancies associated with a three- to four-fold increased risk of
+	preeclampsia {[}\citeproc{ref-chai2025}{30}{]}.
+	
+	\subsubsection{Laboratory and Clinical Markers at
+		Presentation}\label{laboratory-and-clinical-markers-at-presentation}
+	
+	The severity of clinical and laboratory abnormalities at presentation
+	strongly correlates with adverse maternal outcomes. Severe hypertension,
+	defined as systolic blood pressure ≥160 mmHg or diastolic blood pressure
+	≥110 mmHg, represents a critical threshold associated with progression
+	to eclampsia. The study by {[}\citeproc{ref-rebahi2018}{33}{]}
+	demonstrated that systolic blood pressure ≥160 mmHg carried a 3.13-fold
+	increased risk of eclampsia, while thrombocytopenia with platelet counts
+	\textless50,000/mm³ was associated with a 13.11-fold increased risk.
+	Severe thrombocytopenia (platelet count below 50,000 cells/mm³) emerged
+	as a particularly powerful predictor, with adjusted odds ratios reaching
+	34.9 for adverse maternal outcomes in eclamptic women
+	{[}\citeproc{ref-getaneh2021}{31}{]}.
+	
+	Elevated liver enzymes, particularly aspartate aminotransferase (AST)
+	≥70 IU/L, independently predicted eclampsia development with an odds
+	ratio of 3.58 {[}\citeproc{ref-rebahi2018}{33}{]}. The presence of ELLP
+	syndrome (elevated liver enzymes and low platelet count), an incomplete
+	variant of HELLP syndrome, carried a 5.83-fold increased risk of
+	progression to eclampsia. Renal dysfunction, manifested as serum
+	creatinine \textgreater100 μmol/L, also significantly correlated with
+	adverse outcomes, highlighting the multi-organ nature of severe
+	preeclampsia-eclampsia complications.
+	
+	\subsubsection{Pregnancy-Specific Factors and
+		Timing}\label{pregnancy-specific-factors-and-timing}
+	
+	Gestational age at diagnosis and the timing of disease onset
+	significantly influence maternal and fetal outcomes. Early-onset
+	preeclampsia (diagnosed before 34 weeks) carries substantially worse
+	prognosis compared to late-onset disease. In Cameroon, all four neonatal
+	deaths occurred when severe preeclampsia was diagnosed between 28 and 33
+	weeks of gestation {[}\citeproc{ref-ngowa2015}{17}{]}. Studies from
+	China noted that late-onset preeclampsia occurring after 34 weeks
+	presents distinct clinical characteristics and may require different
+	predictive approaches {[}\citeproc{ref-zhang2025}{15}{]}.
+	
+	The frequency and severity of seizures in eclampsia directly correlate
+	with maternal outcomes, with women experiencing 10 or more convulsions
+	showing a 4.6-fold increased risk of adverse maternal outcomes
+	{[}\citeproc{ref-getaneh2021}{31}{]}. Temperature elevation, even mild
+	pyrexia, proved to be a remarkably strong predictor, with mild pyrexia
+	associated with a 20.4-fold increased risk and moderate pyrexia with a
+	14.6-fold increased risk of adverse outcomes in eclamptic women.
+	
+	\subsubsection{Timing of Medical
+		Intervention}\label{timing-of-medical-intervention}
+	
+	The timeliness of medical intervention emerged as a modifiable risk
+	factor strongly associated with outcomes. Studies from Ethiopia
+	demonstrated that delayed administration of magnesium sulfate
+	significantly increased the risk of both adverse maternal outcomes (AOR
+	= 4.9) and unfavorable perinatal outcomes (AOR = 3.8)
+	{[}\citeproc{ref-melesse2025}{8}, \citeproc{ref-melese2019}{32}{]}.
+	Booking status, reflecting engagement with antenatal care services,
+	showed the strongest association with outcomes, with unbooked status
+	(lack of antenatal care) conferring a 5.8-fold increased risk of adverse
+	maternal outcomes.
+	
+	The mode of delivery and gestational weight gain also play significant
+	roles, with cesarean section history and excessive gestational weight
+	gain identified as significant risk factors in Chinese
+	populations{[}\citeproc{ref-chai2025}{30}{]}. Pre-pregnancy body mass
+	index (mathbfI), particularly overweight and obesity categories,
+	consistently appeared as a predictor across multiple studies from
+	different geographic regions{[}\citeproc{ref-zhang2025}{15},
+	\citeproc{ref-antwi2017}{19}, \citeproc{ref-chai2025}{30}{]}.
+	
+	\subsubsection{Gaps in Early Detection and Risk
+		Stratification}\label{gaps-in-early-detection-and-risk-stratification}
+	
+	Despite the well-characterized risk factors, significant gaps remain in
+	early detection and risk stratification, particularly in low- and
+	middle-income countries. The majority of studies in sub-Saharan Africa
+	and Asia are retrospective and hospital-based, limiting their
+	generalizability to community settings where most at-risk women reside.
+	The study by Ukah et al.~(2017) found that while the fullPIERS model had
+	good discrimination (AUC 0.77) when externally validated in low- and
+	middle-income countries, calibration was poor, suggesting that models
+	developed in high-resource settings may not perform optimally when
+	applied to different populations.
+	
+	The lack of accessible, affordable biomarkers for early prediction
+	remains a critical limitation in resource-constrained settings. While
+	angiogenic markers such as soluble fms-like tyrosine kinase-1 (sFlt-1)
+	and placental growth factor (PlGF) show promise in high-income
+	countries, their implementation in low-resource settings is hindered by
+	cost and infrastructure requirements. Many studies from developing
+	countries rely solely on clinical and demographic variables, potentially
+	missing opportunities for earlier intervention.
+	
+	Furthermore, risk stratification tools that work well in one population
+	may not be applicable in others due to differences in baseline risk
+	factors, healthcare access, and disease presentation patterns. The study
+	by {[}\citeproc{ref-melesse2025}{8}{]} highlighted that 37.7\% of women
+	with severe preeclampsia and eclampsia experienced adverse maternal
+	outcomes in Ethiopian referral hospitals, suggesting that current risk
+	stratification may not adequately identify high-risk women in these
+	settings. The high case fatality rate of 15.96\% in Nigerian populations
+	(Okoror, 2018) compared to much lower rates in high-income countries
+	underscores the need for context-specific prediction models.
+	
+	Another significant gap is the limited integration of temporal factors
+	and disease progression patterns into risk prediction. Most models
+	provide static risk assessments at a single time point, failing to
+	account for the dynamic nature of preeclampsia progression. The timing
+	of drug administration and the interval between diagnosis and delivery
+	are critical determinants of outcomes, yet few predictive models
+	incorporate these temporal elements. Additionally, the interaction
+	effects between multiple risk factors are poorly characterized, with
+	most studies reporting independent associations without examining how
+	risk factors compound or modify each other's effects.
+	
+	\subsection{Predictive Modeling in Maternal
+		Health}\label{predictive-modeling-in-maternal-health}
+	
+	\subsubsection{Traditional Statistical
+		Approaches}\label{traditional-statistical-approaches}
+	
+	Logistic regression has been the cornerstone of predictive modeling in
+	maternal health for decades, serving as the standard approach for
+	predicting binary outcomes such as the presence or absence of
+	preeclampsia and its complications. Multiple studies from the reviewed
+	literature employed logistic regression as their primary analytical
+	method, including research from Benin (Tognifode et al., 2022), Ethiopia
+	(Tesfahun et al., 2023; {[}\citeproc{ref-melesse2025}{8}{]}; Melese et
+	al., 2018; Getaneh et al., 2021), Sudan (Elmugabil et al., 2016), China
+	(Chai et al., 2025), Morocco (Rebahi et al., 2018), and Ghana (Antwi et
+	al., 2017). The widespread adoption of logistic regression stems from
+	its interpretability, as odds ratios directly quantify the association
+	between risk factors and outcomes, facilitating clinical understanding
+	and communication.
+	
+	The performance of logistic regression models varies considerably based
+	on the predictors included and the population studied. In the prediction
+	of late-onset preeclampsia, Zhang et al.~(2025) reported that a logistic
+	regression model using only general information and risk factors
+	achieved a detection rate of 19.1\% with a false positive rate of 0.4\%.
+	When expanded to include 15 factors encompassing general information,
+	risk factors, and laboratory indicators, the detection rate improved to
+	27.3\%, though the false positive rate increased to 0.7\%, and the area
+	under the ROC curve (AUC) reached 0.877. For gestational hypertension
+	prediction in Ghana, Antwi et al.~(2017) developed a logistic regression
+	model incorporating diastolic blood pressure, family history of
+	hypertension, history of gestational hypertension in previous pregnancy,
+	parity, height, and weight, achieving a c-statistic of 0.70 in the
+	development cohort and 0.68 in the validation cohort, with good
+	calibration in both populations.
+	
+	Traditional multivariate regression approaches have also been employed
+	for identifying factors associated with preeclampsia and adverse
+	outcomes. Ormesher et al.~(2023) utilized equality of proportions tests,
+	chi-square tests, and multivariable regression in examining preeclampsia
+	prevalence in women with pre-existing cardiomyopathy across 12 hospitals
+	in the UK and one in Australia. These conventional statistical methods
+	provide robust frameworks for hypothesis testing and factor
+	identification, though they may not capture complex non-linear
+	relationships or high-dimensional interactions between variables.
+	
+	Modified Poisson regression and joinpoint regression analysis have been
+	applied to assess temporal trends and prevalence patterns. Wang et
+	al.~(2025) employed these methods to analyze trends and adverse
+	pregnancy outcomes associated with preeclampsia in a multi-center
+	cross-sectional study in Hebei, China, demonstrating the utility of
+	traditional statistical methods in epidemiological research. The
+	interpretability and established theoretical foundation of these
+	traditional approaches make them particularly valuable in clinical
+	settings where understanding the relationship between specific risk
+	factors and outcomes is paramount.
+	
+	\subsubsection{Machine Learning Methods}\label{machine-learning-methods}
+	
+	Machine learning (ML) algorithms have increasingly been applied to
+	predict preeclampsia and adverse maternal outcomes, offering potential
+	advantages over traditional statistical methods in handling complex,
+	high-dimensional data and capturing non-linear relationships. The
+	literature reveals a diverse array of ML approaches, from ensemble
+	methods to neural networks, each with distinct characteristics and
+	performance profiles.
+	
+	\textbf{Support Vector Machines (SVM)} have demonstrated strong
+	predictive capabilities in preeclampsia prediction. Zhang et al.~(2025)
+	reported that an SVM model using only general information and risk
+	factors achieved a 27.3\% detection rate with a remarkably low false
+	positive rate of 0.0\%. After incorporating all laboratory indicators,
+	the detection rate improved significantly to 54.5\%, though the false
+	positive rate increased to 7.7\%, with an AUC of 0.839. SVMs excel at
+	finding optimal decision boundaries in high-dimensional spaces and can
+	effectively handle both linear and non-linear classification problems
+	through kernel functions.
+	
+	\textbf{Extreme Gradient Boosting (XGBoost)} represents another powerful
+	ensemble learning method that has shown excellent performance in
+	maternal health prediction. In the study by Zhang et al.~(2025), an
+	XGBoost model achieved a 31.6\% detection rate with a 1.5\% false
+	positive rate when using only general information and risk factors.
+	After including laboratory indicators, the detection rate increased to
+	52.6\% while maintaining a low false positive rate of 0.7\%, with an AUC
+	of 0.842. XGBoost's ability to handle missing data, reduce overfitting
+	through regularization, and provide feature importance rankings makes it
+	particularly suitable for clinical prediction tasks.
+	
+	The PIERS-ML model, developed by Ukah et al.~(2024), represents a
+	sophisticated machine learning application specifically designed for
+	maternal risk assessment. This model improved identification of women
+	with preeclampsia who are at lowest and greatest risk of severe adverse
+	maternal outcomes within 2 days of assessment, supporting accurate
+	guidance for women, families, and maternity care providers. The machine
+	learning-based approach demonstrated superior performance compared to
+	traditional clinical scoring systems.
+	
+	\textbf{Random Forest algorithms}, though less prominently featured in
+	the reviewed African studies, have been extensively discussed in the
+	broader literature as effective ensemble methods that combine multiple
+	decision trees to improve prediction accuracy and reduce overfitting. A
+	systematic review by Ranjbar et al.~(2024) of machine learning models
+	for predicting preeclampsia found that random forest consistently
+	demonstrated superior predictive accuracy alongside XGBoost and neural
+	networks. The interpretability challenges associated with random forest
+	models can be partially addressed through feature importance measures,
+	though they remain less transparent than logistic regression.
+	
+	\textbf{Neural Networks and Deep Learning} approaches represent the
+	frontier of predictive modeling in maternal health, though their
+	application in the reviewed studies from low- and middle-income
+	countries was limited. Li et al.~(2024) developed prediction models
+	using various machine learning algorithms including Logistic Regression,
+	Extra Trees Classifier, Voting Classifier, Gaussian Process Classifier,
+	and Stacking Classifier for preeclampsia prediction in a Chinese
+	population-based cohort. The Voting Classifier achieved the highest
+	performance with an AUC of 0.842 for preeclampsia prediction and 0.856
+	for preterm preeclampsia when incorporating maternal characteristics
+	plus all biomarkers. The study also compared their ML models against the
+	FMF (Fetal Medicine Foundation) competing risk model, finding comparable
+	performance under similar predictive factors.
+	
+	Recent advances have explored ensemble techniques that combine multiple
+	algorithms to leverage their respective strengths. Schmidt et al.~(2022)
+	demonstrated that machine-learning-based algorithms improved prediction
+	of preeclampsia-associated adverse outcomes compared to current clinical
+	standard techniques. The study employed real-world data from 1,647
+	women, incorporating both conventional clinical data and novel
+	biomarkers such as sFlt-1 and PlGF. Torres-Torres et al.~(2024)
+	developed a machine learning approach for PE prediction in a
+	middle-income country (Mexico), using maternal characteristics and
+	locally derived multiples of the median (MoM) for mean arterial pressure
+	(MAP), uterine artery pulsatility index (UtA-PI), and placental growth
+	factor (PlGF), demonstrating that ML models can be efficiently adapted
+	to resource-limited settings.
+	
+	\subsubsection{Reported Performance and
+		Limitations}\label{reported-performance-and-limitations}
+	
+	The performance of predictive models varies substantially based on the
+	algorithms employed, features included, and populations studied. A
+	systematic review by Malik et al.~(2025) examining ML approaches for
+	preeclampsia prediction found that ML algorithms such as XGBoost, random
+	forest, and neural networks consistently demonstrated superior
+	predictive accuracy compared to traditional statistical methods.
+	However, the review also highlighted significant methodological
+	concerns, noting that most studies were retrospective cohort designs
+	with potential selection bias.
+	
+	In the fullPIERS model validation study in low- and middle-income
+	countries, Ukah et al.~(2017) reported a good AUC of 0.77 (95\% CI
+	0.72-0.82), but with poor calibration (p-value \textless0.001 for the
+	Hosmer-Lemeshow goodness-of-fit test). Performance as a rule-in tool was
+	moderate, with a likelihood ratio of 5.9 (95\% CI 4.23-8.35) for women
+	with ≥30\% predicted probability of an adverse outcome. This finding
+	underscores a critical limitation: models developed and validated in
+	high-resource settings may not maintain their discriminative ability or
+	calibration when applied to different healthcare contexts, particularly
+	in low- and middle-income countries.
+	
+	The trade-off between model complexity and interpretability represents a
+	fundamental limitation in machine learning applications for maternal
+	health. While complex models such as deep neural networks and ensemble
+	methods may achieve marginally better discrimination, their ``black
+	box'' nature poses challenges for clinical adoption. Malik et al.~(2025)
+	emphasized that non-interpretable ML models may not find clinical
+	application on ethical grounds, suggesting that the future of
+	preeclampsia prediction using ML lies in balancing model performance
+	with interpretability. This tension is particularly relevant in
+	resource-limited settings where healthcare providers may have limited
+	training in interpreting complex algorithmic outputs.
+	
+	Data quality and availability pose significant constraints, especially
+	in low-resource settings. Many of the reviewed studies relied on
+	retrospective chart reviews with missing data, potentially biasing model
+	performance estimates. The systematic review by Ranjbar et al.~(2024)
+	noted that only two of four included studies were at low risk of bias,
+	with the remainder having low to moderate risk. Class imbalance, where
+	adverse outcomes are relatively rare compared to normal outcomes,
+	presents another challenge that can inflate accuracy metrics while
+	masking poor performance in detecting the minority class.
+	
+	Feature selection and the availability of predictors represent practical
+	limitations. While studies from high-income countries increasingly
+	incorporate biomarkers such as sFlt-1 and PlGF, achieving AUCs exceeding
+	0.85, these markers are often unavailable in resource-constrained
+	settings. Models relying solely on clinical and demographic variables
+	typically achieve more modest performance, with AUCs in the 0.70-0.80
+	range (Antwi et al., 2017). This disparity highlights the need for
+	models specifically designed for resource-limited contexts that can
+	achieve acceptable performance using readily available predictors.
+	
+	Temporal validation and model updating remain underexplored in maternal
+	health prediction. Most studies report internal validation using
+	cross-validation or hold-out samples from the same time period and
+	institution. Few studies examine model performance degradation over time
+	or across different time periods, yet this is critical for understanding
+	long-term model sustainability. The dynamic nature of healthcare
+	practices, changing patient populations, and evolving risk factor
+	profiles necessitate strategies for continuous model monitoring and
+	updating.
+	
+	\subsubsection{The Importance of Model
+		Generalizability}\label{the-importance-of-model-generalizability}
+	
+	Model generalizability---the ability of a prediction model to maintain
+	acceptable performance when applied to populations different from those
+	used in model development---is critical for clinical utility but remains
+	poorly characterized in maternal health prediction, especially in
+	low-resource settings.
+	
+	Several factors threaten model generalizability. \textbf{Population
+		differences} in baseline risk factor distributions, genetic backgrounds,
+	and disease presentation patterns can substantially affect model
+	performance. For example, the prevalence and severity of anemia,
+	infectious diseases, nutritional status, and other comorbidities differ
+	markedly between high-income and low-income settings, potentially
+	limiting the applicability of models developed in one context to
+	another. The fullPIERS model validation (Ukah et al., 2017) demonstrated
+	this challenge, showing good discrimination but poor calibration when
+	applied to low- and middle-income countries, suggesting that while the
+	model could rank patients by risk, the absolute predicted probabilities
+	did not align with observed event rates.
+	
+	\textbf{Healthcare system differences} profoundly influence disease
+	presentation and outcomes. In high-resource settings, women typically
+	receive regular antenatal care throughout pregnancy, enabling early
+	detection and management of hypertensive disorders. In contrast, many
+	women in low-resource settings present late in pregnancy or only when
+	severe symptoms develop, as evidenced by the high proportion of unbooked
+	cases in Nigerian (Okoror, 2018) and Ethiopian (Melesse et al., 2025)
+	studies. Models developed to predict complications in women under
+	regular surveillance may perform poorly when applied to women presenting
+	with advanced disease.
+	
+	\textbf{Measurement and documentation differences} between settings can
+	affect model performance even when the underlying relationships between
+	predictors and outcomes are similar. Variations in laboratory equipment,
+	measurement protocols, threshold definitions, and documentation
+	practices can introduce systematic differences that degrade model
+	performance. For example, proteinuria assessment methods vary widely,
+	from simple dipstick testing to 24-hour urine collection to
+	protein-creatinine ratios, each with different sensitivity and
+	specificity characteristics.
+	
+	\textbf{Treatment and management protocol differences} create additional
+	generalizability challenges. Interventions such as magnesium sulfate for
+	seizure prophylaxis, antihypertensive medications, and timing of
+	delivery vary across settings and over time, potentially altering the
+	relationship between predictors measured at assessment and subsequent
+	outcomes. Models that implicitly encode assumptions about treatment
+	protocols may fail when applied in settings with different management
+	approaches.
+	
+	\textbf{Strategies to enhance generalizability} include: (1) developing
+	models using data from diverse settings and populations; (2) focusing on
+	biological and clinical factors likely to be consistent across contexts
+	rather than setting-specific variables; (3) using simpler models that
+	are less prone to overfitting and more robust to population differences;
+	(4) recalibrating models for new settings while maintaining
+	discrimination; and (5) conducting extensive external validation before
+	clinical implementation. The lack of multi-center collaborative studies
+	in maternal health prediction, particularly involving institutions from
+	multiple low- and middle-income countries, limits opportunities to
+	develop and validate more generalizable models.
+	
+	The ultimate test of model generalizability is \textbf{implementation
+		research} that examines model performance in actual clinical
+	decision-making contexts, rather than retrospective validation. Such
+	studies assess not only statistical performance metrics but also
+	clinical utility, cost-effectiveness, acceptability to healthcare
+	providers and patients, and impact on outcomes. The absence of
+	implementation studies in the reviewed literature represents a critical
+	gap, as statistically validated models may encounter unforeseen
+	challenges when deployed in real clinical workflows.
+	
+	\subsection{Summary and gaps}\label{summary-and-gaps}
+	
+	The existing literature reveals well-established clinical, demographic,
+	and biological risk factors for adverse maternal outcomes in
+	preeclampsia and eclampsia, including advanced maternal age,
+	nulliparity, chronic hypertension, inadequate prenatal care, and severe
+	laboratory abnormalities at presentation. While machine learning
+	approaches have demonstrated superior predictive performance compared to
+	traditional statistical methods in high-income settings, significant
+	gaps remain particularly relevant to low- and middle-income countries.
+	First, there is a critical scarcity of locally developed and validated
+	prediction models for sub-Saharan African populations, with most
+	existing models derived from high-resource settings showing poor
+	calibration when externally validated in different
+	contexts{[}\citeproc{ref-kleinrouweler2014}{35}{]}. Second, the majority
+	of studies from African settings are retrospective, hospital-based, and
+	focus primarily on identifying risk factors rather than developing and
+	prospectively validating predictive algorithms. Third, current models
+	often rely on expensive biomarkers (such as sFlt-1 and PlGF) that are
+	unavailable in resource-limited settings, limiting their practical
+	applicability. Fourth, there is a notable absence of implementation
+	research examining how prediction models can be feasibly integrated into
+	clinical workflows in low-resource contexts, and how such tools impact
+	clinical decision-making and maternal outcomes. Finally, the dynamic
+	nature of preeclampsia progression remains inadequately captured in
+	static risk assessment models, with limited research on temporal factors
+	and disease evolution patterns. These gaps underscore the urgent need
+	for developing context-specific, clinically implementable prediction
+	models using readily available predictors, with rigorous external
+	validation in diverse African healthcare settings to improve early
+	detection and risk stratification for adverse maternal outcomes.
+	
+	\newpage
+	
+	\section{Chapter 3: Methodology}\label{methodology}
+	
+	\subsection{Sample Size Determination and
+		variables}\label{sec-sample-size}
+	
+	From June 2018 to April 2025, there were 2,498 cases of severe
+	preeclampsia or eclampsia recorded in this hospital. The sample size was
+	determined using the formula for estimating a single population
+	proportion with finite population correction.
+	
+	\subsubsection{Sample Size}\label{sample-size}
+	
+	For a finite population, the required sample size is calculated using
+	the following formula {[}\citeproc{ref-cochran1977sampling}{36},
+	\citeproc{ref-daniel1999biostatistics}{37}{]}:
+	
+	\begin{equation}\phantomsection\label{eq-sample-initial}{
+			n_0 = \frac{Z^2 \times p \times (1-p)}{d^2}
+	}\end{equation}
+	
+	where:
+	
+	\begin{itemize}
+		\tightlist
+		\item
+		\(n_0\) = initial sample size (assuming infinite population)
+		\item
+		\(Z\) = Z-score corresponding to the desired confidence level
+		\item
+		\(p\) = estimated proportion of the population
+		\item
+		\(d\) = desired precision (margin of error)
+	\end{itemize}
+	
+	Since the population size (\(N\)) is finite and known, the finite
+	population correction (FPC) is applied
+	{[}\citeproc{ref-cochran1977sampling}{36}{]}:
+	
+	\begin{equation}\phantomsection\label{eq-sample-fpc}{
+			n = \frac{n_0 \times N}{n_0 + (N - 1)}
+	}\end{equation}
+	
+	where:
+	
+	\begin{itemize}
+		\tightlist
+		\item
+		\(n\) = adjusted sample size for finite population
+		\item
+		\(N\) = total population size
+	\end{itemize}
+	
+	After computation, the total sample size needed is 334. However, for the
+	development of a robust prediction model for delivery complications, a
+	larger sample size was required. Following the recommendations for
+	prediction model development
+	{[}\citeproc{ref-peduzzi1996simulation}{38},
+	\citeproc{ref-vittinghoff2007relaxing}{39}{]}, which suggest a minimum
+	of 10 events per predictor variable (EPV), and accounting for potential
+	missing data and the need for model validation, the final sample size
+	was set at \textbf{770 cases}.
+	
+	This represents approximately 30.08\% of the total population and
+	provides adequate statistical power for. Table~\ref{tbl-sample-summary}
+	presents a summary of the sample size determination parameters and
+	results.
+	
+	\begin{longtable}[]{@{}ll@{}}
+		\caption{Sample size determination parameters and
+			results}\label{tbl-sample-summary}\tabularnewline
+		\toprule\noalign{}
+		Parameter & Value \\
+		\midrule\noalign{}
+		\endfirsthead
+		\toprule\noalign{}
+		Parameter & Value \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		Total Population (N) & 2,498 cases \\
+		Confidence Level & 95\% \\
+		Margin of Error (d) & 5\% \\
+		Proportion (p) & 0.50 \\
+		Z-score & 1.96 \\
+		Initial Sample Size (infinite) & 385 \\
+		Adjusted Sample Size (FPC) & 334 \\
+		\textbf{Actual Sample Used} & \textbf{770} \\
+		\textbf{Sampling Fraction} & \textbf{30.08\%} \\
+	\end{longtable}
+	
+	\subsubsection{Study variables}\label{study-variables}
+	
+	The aim was to gather a wide range of variables generally available,
+	that could potentially impact the outcomes of pregnancies affected by
+	severe preeclampsia or eclampsia. The variables we focused on were
+	grouped into four categories: DEMOGRAPHICS \& PREGNANCY CHARACTERISTICS,
+	CLINICAL MEASURES, INTERVENTIONS DURING ADMISSION, and PREGNANCY
+	OUTCOMES. These categories were selected based on the framework outlined
+	by {[}\citeproc{ref-ukah2017}{14}, \citeproc{ref-zhang2025}{15},
+	\citeproc{ref-paul2019}{40}--\citeproc{ref-ormesher2023}{42}{]} , which
+	emphasizes key factors that could influence maternal health in such
+	conditions.
+	
+	The table below summarizes the variables to be collected across the four
+	categories, detailing both the names and definitions of each variable,
+	which provide insights into the potential factors that may affect the
+	outcomes for pregnant women diagnosed with preeclampsia or eclampsia.
+	
+	\begin{longtable}[]{@{}
+			>{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+			>{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+		\caption{Variable definition}\tabularnewline
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\textbf{Variable}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\textbf{Definition}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endfirsthead
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\textbf{Variable}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\textbf{Definition}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		\textbf{DEMOGRAPHICS \& PREGNANCY CHARACTERISTICS} & \\
+		AGE & Patient age in years \\
+		Multiple pregnancy & Whether the pregnancy is multiple (Yes/No) \\
+		PARITY & Parity ≥1 \\
+		GA & Gestational age at admission for delivery (days) \\
+		REFERRED & Referred from another hospital? (YES/NO) \\
+		\textbf{CLINICAL MEASURES} & \\
+		BLOOD & Blood group \\
+		RHESUS & Rhesus factor \\
+		SYSTOLIC & Systolic blood pressure at admission for delivery, within 24
+		h (mmHg) \\
+		DIASTOLIC & Diastolic blood pressure at admission for delivery, within
+		24 h (mmHg) \\
+		TEMPERATURE & Body temperature at admission for delivery \\
+		PULSE & Pulse rate per minute \\
+		PLATELET & Platelet count (g/l) \\
+		\textbf{INTERVENTIONS DURING ADMISSION} & \\
+		MgSO4 & MgSO4 administered (YES/NO) \\
+		LOXEN & Nicardipine administered (Loxen) (YES/NO) \\
+		ALDOMET & Antihypertensive drug (ALDOMET) (YES/NO) \\
+		CESAREAN & Was the delivery by cesarean section? (YES/NO) \\
+		\textbf{PREGNANCY OUTCOMES} & \\
+		NCHILDREN & Number of children \\
+		IDEATH & Infant death (before or after discharge) \\
+		MDEATH & Maternal death (YES=1/NO=0) \\
+		MCOMPLICATIONS & Maternal complications (YES=1/NO=0) \\
+	\end{longtable}
+	
+	\subsection{Modeling}\label{mode}
+	
+	\subsubsection{Overview of the Modeling
+		Strategy}\label{overview-of-the-modeling-strategy}
+	
+	Figure~\ref{fig-workflow} illustrates the analytical workflow for this
+	study. Starting with 1141 cases, data cleaning and encoding produced a
+	usable dataset of 748 cases with 33 variables, which was split into
+	training (80\%) and test (20\%) sets. To address class imbalance, four
+	augmentation strategies were applied to the training set (KDE and Copula
+	at 100\% and 200\%), creating five datasets including the original. Ten
+	predictive models, four statistical (Logistic Regression, Ridge,
+	LogitBoost, Bayesian LR) and six machine learning (XGBoost, GBM, Random
+	Forest, SVM radial/polynomial, ANN), were trained on each dataset,
+	generating 50 configurations. All models were evaluated on the fixed
+	test set using seven performance metrics. Comparative analysis included
+	Mann-Whitney U tests for statistical significance, composite performance
+	indices for model ranking, and sensitivity analysis for robustness
+	assessment.
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-workflow-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-workflow}Workflow process}
+		
+	\end{figure}%
+	
+	\subsubsection{Data Preprocessing}\label{data-preprocessing}
+	
+	Proper data preprocessing is essential to ensure the accuracy and
+	robustness of predictive models. In this study, we applied a systematic
+	preprocessing pipeline to prepare the dataset prior to model training
+	and evaluation. The steps include handling missing values, encoding
+	categorical variables, feature scaling, and splitting the dataset into
+	training and testing subsets.
+	
+	\paragraph{Handling Missing Values}\label{handling-missing-values}
+	
+	As the data were collected in a real-world hospital setting, some
+	missing values were expected. The strategy for handling missing data
+	depended on the type and proportion of missingness:
+	
+	\begin{itemize}
+		\item
+		\textbf{For numerical variables}, if the proportion of missing values
+		was less than 10\%, imputation was performed using the median value to
+		avoid the influence of outliers.
+		\item
+		\textbf{For categorical variables}, the most frequent category (mode)
+		was used for imputation.
+	\end{itemize}
+	
+	Variables with a high proportion of missing data (e.g., more than 30\%)
+	were excluded from the modeling process due to potential bias and
+	unreliability.
+	
+	All imputation procedures were performed on the training data and then
+	applied to the testing data to avoid data leakage.
+	
+	\paragraph{Feature Scaling}\label{feature-scaling}
+	
+	Feature scaling was applied to normalize the range of the input
+	variables, which is crucial for distance-based models such as SVM. All
+	continuous variables (e.g., blood pressure, heart rate, age) were scaled
+	using \textbf{z-score standardization}, defined as:
+	
+	\begin{equation}
+		X_{\text{scaled}} = \frac{X - \mu}{\sigma}
+		\label{eq:scale}
+	\end{equation}
+	
+	where \(\mu\) and \(\sigma\) are the mean and standard deviation of the
+	variable, respectively, computed on the training set. This
+	transformation ensures that all features contribute equally to the
+	model, especially those involving geometric interpretations such as SVM.
+	
+	\paragraph{Data Splitting}\label{data-splitting}
+	
+	The final dataset was randomly partitioned into two sets:
+	
+	\begin{itemize}
+		\tightlist
+		\item
+		\textbf{Training set} (80\%): Used to train the models and perform
+		cross-validation for hyperparameter tuning.
+		\item
+		\textbf{Testing set} (20\%): Held out to evaluate the final model's
+		performance and generalizability.
+	\end{itemize}
+	
+	To ensure reproducibility and maintain class balance between the outcome
+	groups, the split was performed using \textbf{stratified sampling} based
+	on the outcome variable (presence or absence of complications).
+	
+	\subsubsection{Statistical models}\label{statistical-models}
+	
+	\paragraph{Rationale for Logistic Regression
+		Approaches}\label{rationale-for-logistic-regression-approaches}
+	
+	Logistic regression remains the most widely used statistical method for
+	predicting binary maternal outcomes in obstetric research due to its
+	interpretability, computational efficiency, and ability to provide
+	probabilistic predictions {[}\citeproc{ref-jhee2019a}{11}{]}. For severe
+	preeclampsia and eclampsia prediction, logistic regression models have
+	demonstrated consistent performance across diverse clinical settings
+	{[}\citeproc{ref-ukah2017}{14}, \citeproc{ref-antwi2017}{19}{]}. Given
+	the clinical need for transparent, interpretable risk prediction tools
+	in maternal health, we employed four logistic regression variants to
+	establish benchmark performance before comparing with machine learning
+	approaches.
+	
+	\paragraph{Standard Logistic
+		Regression}\label{standard-logistic-regression}
+	
+	The standard logistic regression model estimates the probability of
+	maternal complications as a function of predictor variables using the
+	logit link function {[}\citeproc{ref-hosmer2013}{43}{]}:
+	
+	\begin{equation}
+		\log\left(\frac{p_i}{1-p_i}\right) = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip}
+	\end{equation}
+	
+	where \(p_i = P(Y_i = 1 | \mathbf{x}_i)\) represents the probability of
+	maternal complications for patient \(i\),
+	\(\mathbf{x}_i = (x_{i1}, x_{i2}, \ldots, x_{ip})\) is the vector of
+	predictor variables, and
+	\(\mathbf{\beta} = (\beta_0, \beta_1, \ldots, \beta_p)\) represents the
+	regression coefficients {[}\citeproc{ref-hosmer2013}{43}{]}.
+	
+	The model was fitted using maximum likelihood estimation (MLE) with all
+	available predictors. Statistical significance of individual predictors
+	was assessed at \(\alpha = 0.05\) using Wald tests. Predictions were
+	generated using:
+	
+	\begin{equation}
+		\hat{p}_i = \frac{\exp(\hat{\beta}_0 + \hat{\beta}_1 x_{i1} + \cdots + \hat{\beta}_p x_{ip})}{1 + \exp(\hat{\beta}_0 + \hat{\beta}_1 x_{i1} + \cdots + \hat{\beta}_p x_{ip})}
+	\end{equation}
+	
+	with classification threshold set at 0.5.
+	
+	\paragraph{Ridge Regression (L2 Penalized Logistic
+		Regression)}\label{ridge-regression-l2-penalized-logistic-regression}
+	
+	To address potential multicollinearity and overfitting in the presence
+	of correlated clinical predictors, we implemented ridge regression,
+	which adds an L2 penalty term to the log-likelihood function
+	{[}\citeproc{ref-hoerl1970}{44}, \citeproc{ref-friedman2010}{45}{]}:
+	
+	\begin{equation}
+		\hat{\mathbf{\beta}}_{\text{ridge}} = \underset{\mathbf{\beta}}{\arg\max} \left\{ \ell(\mathbf{\beta}) - \lambda \sum_{j=1}^{p} \beta_j^2 \right\}
+	\end{equation}
+	
+	where \(\ell(\mathbf{\beta})\) is the log-likelihood function, and
+	\(\lambda \geq 0\) is the regularization parameter controlling the
+	shrinkage intensity {[}\citeproc{ref-friedman2010}{45}{]}.
+	
+	The optimal \(\lambda\) was selected via 10-fold cross-validation by
+	maximizing the area under the ROC curve (AUC), testing 60 values
+	logarithmically spaced between \(10^{-6}\) and \(10^{10}\). Ridge
+	regression shrinks coefficients toward zero without performing variable
+	selection, which is particularly advantageous when all predictors may
+	contribute clinically meaningful information
+	{[}\citeproc{ref-hastie2017}{46}{]}.
+	
+	\paragraph{Bayesian Logistic
+		Regression}\label{bayesian-logistic-regression}
+	
+	Bayesian logistic regression incorporates prior distributions on
+	regression coefficients, providing automatic regularization and improved
+	stability in small sample scenarios \textbf{Gelman2008}. We employed
+	weakly informative Cauchy priors with scale parameter 2.5 for all
+	coefficients:
+	
+	\begin{equation}
+		\beta_j \sim \text{Cauchy}(0, 2.5), \quad j = 1, \ldots, p
+	\end{equation}
+	
+	The posterior distribution was approximated using the Laplace
+	approximation method as implemented in the \texttt{bayesglm} function
+	from the \texttt{arm} package . This approach provides more conservative
+	coefficient estimates compared to maximum likelihood, reducing the risk
+	of overfitting while maintaining interpretability \textbf{Gelman2008} .
+	
+	Predictions were obtained by integrating over the posterior
+	distribution:
+	
+	\begin{equation}
+		P(Y = 1 | \mathbf{x}, \mathcal{D}) = \int P(Y = 1 | \mathbf{x}, \mathbf{\beta}) \, p(\mathbf{\beta} | \mathcal{D}) \, d\mathbf{\beta}
+	\end{equation}
+	
+	where \(\mathcal{D}\) represents the training data.
+	
+	\paragraph{LogitBoost}\label{logitboost}
+	
+	LogitBoost extends logistic regression through additive logistic
+	modeling with adaptive boosting {[}\citeproc{ref-friedman2000}{47}{]}.
+	The algorithm iteratively fits weak learners (decision stumps) to
+	weighted versions of the data, minimizing the logistic loss function:
+	
+	\begin{equation}
+		F(\mathbf{x}) = \sum_{m=1}^{M} f_m(\mathbf{x})
+	\end{equation}
+	
+	where \(f_m(\mathbf{x})\) represents the \(m\)-th weak learner, and
+	\(M\) is the total number of boosting iterations
+	{[}\citeproc{ref-friedman2000}{47}{]}.
+	
+	At each iteration \(m\), LogitBoost updates working responses:
+	
+	\begin{equation}
+		z_i^{(m)} = \frac{y_i - p_i^{(m-1)}}{p_i^{(m-1)}(1 - p_i^{(m-1)})}
+	\end{equation}
+	
+	where \(y_i \in \{0,1\}\) is the binary outcome and \(p_i^{(m-1)}\) is
+	the predicted probability from the previous iteration
+	{[}\citeproc{ref-friedman2000}{47}{]}.
+	
+	The number of boosting iterations (\(M\)) was optimized via 10-fold
+	cross-validation, testing values
+	\(M \in \{11, 21, 31, 41, 51, 61, 71\}\) and selecting the value
+	maximizing AUC. LogitBoost has demonstrated strong performance in
+	medical prediction tasks by automatically capturing non-linear
+	relationships and interactions while maintaining the logistic framework
+	\textbf{Mease2008}.
+	
+	\paragraph{Model Training and
+		Validation}\label{model-training-and-validation}
+	
+	All statistical analyses were conducted in R version 4.4.2 , using the
+	\texttt{glm} function for standard logistic regression,
+	{[}\citeproc{ref-glmnet}{\textbf{glmnet?}}{]} package
+	{[}\citeproc{ref-friedman2010}{45}{]} for ridge regression, \texttt{arm}
+	package {[}\citeproc{ref-arm}{48}{]} for Bayesian logistic regression,
+	and \texttt{caret} package {[}\citeproc{ref-caret}{\textbf{caret?}}{]}
+	for LogitBoost implementation.
+	
+	\subsubsection{Model Evaluation}\label{model-evaluation}
+	
+	Model evaluation is a critical step in assessing the effectiveness and
+	robustness of the predictive models. In this study, we used multiple
+	performance metrics and computed a synthetic index. These metrics
+	provide a comprehensive understanding of the models' ability to
+	correctly classify patients who are at risk of maternal or perinatal
+	complications.
+	
+	\paragraph{Evaluation Metrics}\label{evaluation-metrics}
+	
+	\subparagraph{Accuracy}\label{accuracy}
+	
+	Accuracy is the most commonly used evaluation metric and represents the
+	proportion of correct predictions (both true positives and true
+	negatives) out of all predictions. It is calculated as:
+	
+	\begin{equation}
+		Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
+		\label{eq:accuracy}
+	\end{equation}
+	
+	where:
+	
+	\begin{itemize}
+		\tightlist
+		\item
+		\textbf{TP}: True Positives (correctly predicted complications)
+		\item
+		\textbf{TN}: True Negatives (correctly predicted non-complications)
+		\item
+		\textbf{FP}: False Positives (incorrectly predicted complications)
+		\item
+		\textbf{FN}: False Negatives (incorrectly predicted non-complications)
+	\end{itemize}
+	
+	While useful, accuracy can be misleading in imbalanced datasets, where
+	one class dominates, and it is often complemented with other metrics.
+	
+	\subparagraph{F₁-score}\label{fux2081-score}
+	
+	The \textbf{F₁-score} was used to evaluate model performance in
+	predicting adverse maternal outcomes among women with preeclampsia. It
+	represents the harmonic mean of \textbf{precision} and \textbf{recall},
+	balancing false positives and false negatives---crucial when dealing
+	with imbalanced datasets:
+	
+	\begin{equation}
+		F_{1} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+		\label{eq:f1-score}
+	\end{equation}
+	
+	Here, \textbf{precision} is the proportion of predicted adverse cases
+	that were truly adverse, while \textbf{recall} (or sensitivity) measures
+	the proportion of actual adverse cases correctly identified. The
+	F₁-score is particularly suitable for imbalanced datasets, where adverse
+	outcomes are relatively rare, and overall accuracy can be misleading.
+	Similar approaches have been used in maternal risk prediction studies
+	{[}\citeproc{ref-ranjbar2024}{18},
+	\citeproc{ref-montgomery-csobuxe1n2024}{49}{]}.
+	
+	\paragraph{Cross-Validation}\label{cross-validation}
+	
+	To prevent overfitting and ensure that the model generalizes well to
+	unseen data, \textbf{k-fold cross-validation} was applied. This
+	technique splits the dataset into \(k\) subsets, where each subset is
+	used as the test set while the remaining subsets are used for training.
+	The final performance metrics are averaged over all \(k\) iterations,
+	providing a more robust estimate of the model's performance.
+	
+	\paragraph{Model Selection and Composite Performance
+		Index}\label{model-selection-and-composite-performance-index}
+	
+	To identify the overall best performing model, a composite performance
+	index was calculated as a weighted sum of normalized metrics:
+	
+	\begin{equation}
+		\text{Composite Index} = 0.40 × \text{AUC} + 0.30 × Accuracy + 0.30 × \text{F1-Score} 
+	\end{equation}
+	
+	where all metrics were normalized to {[}0,1{]} scale using min-max
+	normalization.
+	
+	The weighting scheme was determined based on established best practices
+	in clinical prediction modeling (Steyerberg \& Vergouwe, 2014; Collins
+	et al., 2015):
+	
+	\begin{itemize}
+		\item
+		AUC (40\%): Received the highest weight as it is the gold standard
+		metric for evaluating discrimination in clinical prediction models
+		(Alba et al., 2017) and is threshold-independent, allowing fair
+		comparison across different classification thresholds (Harrell, 2015).
+		\item
+		Accuracy (30\%): Represents overall classification performance and
+		provides clinically interpretable information about expected
+		prediction success rate (Moons et al., 2015).
+		\item
+		F1-Score (30\%): Balances precision and recall, which is particularly
+		important for imbalanced datasets where the minority class
+		(complications) is of primary clinical interest (Chawla et al., 2002;
+		Saito \& Rehmsmeier, 2015).
+	\end{itemize}
+	
+	A sensitivity analysis was conducted to assess the robustness of model
+	selection to different weighting schemes (equal weights, AUC-dominant,
+	F1-dominant), confirming that the top-performing models remained
+	consistent across variousweight distributions.
+	
+	\paragraph{Statistical Comparison of Model
+		Performance}\label{statistical-comparison-of-model-performance}
+	
+	To compare the predictive performance between machine learning (n=30)
+	and statistical models (n=20), we employed the Mann-Whitney U test
+	(Wilcoxon rank-sum test) for independent samples. This non-parametric
+	test was selected for its robustness to non-normal distributions and
+	small sample sizes, making no assumptions about the underlying
+	distribution of performance metrics.
+	
+	The test was applied separately to three key metrics: AUC, Accuracy, and
+	F1-Score. The null hypothesis (H₀) posited no difference in median
+	performance between model classes, tested against the alternative
+	hypothesis (H₁) of a significant difference. Statistical significance
+	was assessed at \(\alpha\) = 0.05.
+	
+	The Mann-Whitney U statistic was calculated as:
+	
+	\begin{equation}
+		U = n_1 n_2 + \frac{n_1(n_1 + 1)}{2} - R_1
+	\end{equation}
+	
+	where \(n_1\) and \(n_2\) are sample sizes for machine learning and
+	statistical models respectively, and \(R_1\) is the sum of ranks for the
+	machine learning group. Analysis was performed using R's
+	\texttt{wilcox.test()} function (R Core Team, 2023) with
+	\texttt{exact\ =\ FALSE} to handle tied values.
+	
+	\newpage
+	
+	\section{Chapter 4: Data Analysis and Predictive
+		Modeling}\label{chapter-4-data-analysis-and-predictive-modeling}
+	
+	\subsection{Exploratory Data Analysis}\label{exploratory-data-analysis}
+	
+	Before proceeding to predictive modeling, it is essential to gain a
+	comprehensive understanding of the data collected.
+	
+	Let's firstly see how the cases of preeclampsia are distributed among
+	our records.
+	
+	The study population comprised 780 pregnant women with hypertensive
+	disorders, of whom 506 (64.9\%) did not develop complications and 274
+	(35.1\%) experienced maternal complications. Several clinical parameters
+	showed statistically significant differences between the two groups.
+	Women who developed complications had significantly higher pulse rates
+	(94 ± 13 bpm vs 92 ± 12 bpm, p=0.005) and body temperatures (36.93 ±
+	0.39°C vs 36.86 ± 0.39°C, p=0.018) (Table~\ref{tbl-des1}). Blood
+	pressure measurements revealed higher systolic values in the
+	complications group (172 ± 25 mmHg vs 168 ± 24 mmHg, p=0.015) and
+	notably higher diastolic values (112 ± 16 mmHg vs 108 ± 15 mmHg,
+	p\textless0.001). Rhesus factor distribution differed significantly
+	(p=0.041), with 8.4\% of complicated cases being Rh-negative compared to
+	4.7\% in the no-complications group. LOXEN treatment was more frequently
+	administered to women who developed complications (96\% vs 90\%,
+	p=0.007). Other variables including age group, multiple pregnancy
+	status, parity, platelet count, cesarean section rate, gestational age,
+	and diagnosis type showed no significant differences between groups
+	(Table~\ref{tbl-des1}).
+	
+	\begingroup\fontsize{10}{12}\selectfont
+	
+	\begin{longtable}{lcccc}
+		
+		\caption{\label{tbl-des1}Baseline characteristics by maternal
+			complications status}
+		
+		\tabularnewline
+		
+		\toprule
+		\textbf{Characteristic} & \textbf{Overall}, N = 780 & \textbf{NO}, N = 506 & \textbf{YES}, N = 274 & \textbf{p-value}\\
+		\midrule
+		\endfirsthead
+		\multicolumn{5}{@{}l}{\textit{(continued)}}\\
+		\toprule
+		\textbf{Characteristic} & \textbf{Overall}, N = 780 & \textbf{NO}, N = 506 & \textbf{YES}, N = 274 & \textbf{p-value}\\
+		\midrule
+		\endhead
+		
+		\endfoot
+		\bottomrule
+		\endlastfoot
+		\cellcolor{gray!6}{\textbf{Pulse Rate (bpm)}} & \cellcolor{gray!6}{93 (13)} & \cellcolor{gray!6}{92 (12)} & \cellcolor{gray!6}{94 (13)} & \cellcolor{gray!6}{0.005**}\\
+		\textbf{Age Group} &  &  &  & 0.4\\
+		\cellcolor{gray!6}{\hspace{1em}<25} & \cellcolor{gray!6}{352 (45\%)} & \cellcolor{gray!6}{219 (43\%)} & \cellcolor{gray!6}{133 (49\%)} & \cellcolor{gray!6}{}\\
+		\hspace{1em}>=35 & 92 (12\%) & 62 (12\%) & 30 (11\%) & \\
+		\cellcolor{gray!6}{\hspace{1em}25-34} & \cellcolor{gray!6}{336 (43\%)} & \cellcolor{gray!6}{225 (44\%)} & \cellcolor{gray!6}{111 (41\%)} & \cellcolor{gray!6}{}\\
+		\addlinespace
+		\textbf{Multiple Pregnancy} &  &  &  & 0.6\\
+		\cellcolor{gray!6}{\hspace{1em}NO} & \cellcolor{gray!6}{368 (47\%)} & \cellcolor{gray!6}{235 (46\%)} & \cellcolor{gray!6}{133 (49\%)} & \cellcolor{gray!6}{}\\
+		\hspace{1em}YES & 412 (53\%) & 271 (54\%) & 141 (51\%) & \\
+		\cellcolor{gray!6}{\textbf{Parity}} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{0.2}\\
+		\hspace{1em}NO & 436 (56\%) & 275 (54\%) & 161 (59\%) & \\
+		\addlinespace
+		\cellcolor{gray!6}{\hspace{1em}YES} & \cellcolor{gray!6}{344 (44\%)} & \cellcolor{gray!6}{231 (46\%)} & \cellcolor{gray!6}{113 (41\%)} & \cellcolor{gray!6}{}\\
+		\textbf{Temperature (°C)} & 36.89 (0.39) & 36.86 (0.39) & 36.93 (0.39) & 0.018*\\
+		\cellcolor{gray!6}{\textbf{Rhesus}} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{0.041*}\\
+		\hspace{1em}Negative & 47 (6.0\%) & 24 (4.7\%) & 23 (8.4\%) & \\
+		\cellcolor{gray!6}{\hspace{1em}Positive} & \cellcolor{gray!6}{733 (94\%)} & \cellcolor{gray!6}{482 (95\%)} & \cellcolor{gray!6}{251 (92\%)} & \cellcolor{gray!6}{}\\
+		\addlinespace
+		\textbf{Systolic BP (mmHg)} & 170 (25) & 168 (24) & 172 (25) & 0.015*\\
+		\cellcolor{gray!6}{\textbf{Diastolic BP (mmHg)}} & \cellcolor{gray!6}{110 (15)} & \cellcolor{gray!6}{108 (15)} & \cellcolor{gray!6}{112 (16)} & \cellcolor{gray!6}{<0.001***}\\
+		\textbf{Platelet Count (\$\textbackslash{}times 10\textasciicircum{}3/\textbackslash{}mu\$L)} & 212 (85) & 212 (76) & 211 (98) & >0.9\\
+		\cellcolor{gray!6}{\textbf{LOXEN Treatment}} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{} & \cellcolor{gray!6}{0.007**}\\
+		\hspace{1em}NO & 62 (7.9\%) & 50 (9.9\%) & 12 (4.4\%) & \\
+		\addlinespace
+		\cellcolor{gray!6}{\hspace{1em}YES} & \cellcolor{gray!6}{718 (92\%)} & \cellcolor{gray!6}{456 (90\%)} & \cellcolor{gray!6}{262 (96\%)} & \cellcolor{gray!6}{}\\
+		\textbf{Cesarean Section} &  &  &  & 0.8\\
+		\cellcolor{gray!6}{\hspace{1em}NO} & \cellcolor{gray!6}{178 (23\%)} & \cellcolor{gray!6}{114 (23\%)} & \cellcolor{gray!6}{64 (23\%)} & \cellcolor{gray!6}{}\\
+		\hspace{1em}YES & 602 (77\%) & 392 (77\%) & 210 (77\%) & \\
+		\cellcolor{gray!6}{\textbf{Gestational Age (days)}} & \cellcolor{gray!6}{268 (14)} & \cellcolor{gray!6}{267 (14)} & \cellcolor{gray!6}{268 (14)} & \cellcolor{gray!6}{0.7}\\
+		\addlinespace
+		\textbf{Diagnosis} &  &  &  & 0.11\\
+		\cellcolor{gray!6}{\hspace{1em}Eclampsia} & \cellcolor{gray!6}{129 (17\%)} & \cellcolor{gray!6}{79 (16\%)} & \cellcolor{gray!6}{50 (18\%)} & \cellcolor{gray!6}{}\\
+		\hspace{1em}Preeclampsia & 32 (4.1\%) & 16 (3.2\%) & 16 (5.8\%) & \\
+		\cellcolor{gray!6}{\hspace{1em}Severe Preeclampsia} & \cellcolor{gray!6}{619 (79\%)} & \cellcolor{gray!6}{411 (81\%)} & \cellcolor{gray!6}{208 (76\%)} & \cellcolor{gray!6}{}\\*
+		\multicolumn{5}{l}{\rule{0pt}{1em}\textsuperscript{1} Mean (SD); n (\%)}\\
+		\multicolumn{5}{l}{\rule{0pt}{1em}\textsuperscript{2} \textit{p<0.05; \textbf{p<0.01; }}p<0.001}\\
+		
+	\end{longtable}
+	
+	\endgroup{}
+	
+	The distribution of clinical variables revealed distinct patterns
+	between women with and without complications. Pulse rate distribution
+	showed considerable overlap between groups, with both centered around
+	90-100 bpm, though the complications group exhibited a slightly higher
+	central tendency (Figure~\ref{fig-des1}). The blood pressure profile
+	demonstrated a positive linear relationship between systolic and
+	diastolic measurements in both groups, with the complications group
+	showing a tendency toward higher values across the entire range.
+	Temperature distribution displayed minimal separation between groups,
+	with both concentrated narrowly around 36.5-37.5°C, though the
+	complications group showed a marginally higher median. Gestational age
+	distribution demonstrated substantial overlap, with both groups showing
+	peak density around 260-270 days, indicating that most pregnancies in
+	the sample were near or at term regardless of complication status
+	(Figure~\ref{fig-des1}).
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-des1-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-des1}Distribution of some clinical variables}
+		
+	\end{figure}%
+	
+	The class distribution(Figure~\ref{fig-des2}) revealed a marked
+	imbalance, with 506 cases (64.9\%) experiencing no complications versus
+	274 cases (35.1\%) with complications, representing an approximate 2:1
+	ratio that necessitated data augmentation strategies in subsequent
+	modeling. Among the 274 women who developed complications, hepatic
+	dysfunction was the most frequent (134 cases, 48.9\%), followed by
+	eclampsia (116 cases, 42.3\%). Postpartum hemorrhage affected 41 cases
+	(15.0\%), while blood transfusion was required in 38 cases (13.9\%).
+	Tonic-clonic seizures occurred in 22 cases (8.0\%). Less common
+	complications included MICUA (3 cases, 1.1\%), placenta abruption (3
+	cases, 1.1\%), antepartum hemorrhage (3 cases, 1.1\%), and hepatic
+	dysfunction as the least frequent at 2 cases (0.7\%). These findings
+	indicate that many women experienced multiple concurrent complications,
+	as the individual complication counts exceed the total number of
+	complicated cases.
+	
+	\begin{verbatim}
+		TableGrob (1 x 2) "arrange": 2 grobs
+		z     cells    name           grob
+		1 1 (1-1,1-1) arrange gtable[layout]
+		2 2 (1-1,2-2) arrange gtable[layout]
+	\end{verbatim}
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-des2-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-des2}Outcome distribution and complication types}
+		
+	\end{figure}%
+	
+	Complication rates varied across categorical variables, though none
+	showed dramatic disparities (Figure~\ref{fig-des3}). Age group analysis
+	revealed relatively similar rates: 37.8\% in women under 25 years,
+	32.6\% in those 35 and older, and 33.0\% in the 25-34 age group.
+	Diagnosis type showed preeclampsia without severity criteria having the
+	highest complication rate at 50.0\%, compared to 38.8\% for eclampsia
+	and 33.6\% for severe preeclampsia. LOXEN treatment showed contrasting
+	rates, with 19.4\% complications among untreated patients versus 36.5\%
+	among treated patients. Parity demonstrated minimal difference (36.9\%
+	in nulliparous vs 32.8\% in parous women). Referral status showed 30.8\%
+	complications in non-referred patients compared to 35.9\% in referred
+	patients. Rhesus factor revealed a notable difference, with Rh-negative
+	women experiencing 48.9\% complications versus 34.2\% in Rh-positive
+	women (Figure~\ref{fig-des3}).
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-des3-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-des3}}
+		
+	\end{figure}%
+	
+	\subsection{Statistical Models}\label{statistical-models-1}
+	
+	Statistical model performance, in Figure~\ref{fig-statm}, exhibited
+	considerable variability across the five datasets and four model types.
+	For accuracy, most models ranged between 0.55-0.68 across datasets, with
+	Ridge regression achieving the highest values (0.658-0.678) but
+	remaining below the clinical benchmark of 0.70. AUC values showed
+	similar patterns, with most models achieving 0.55-0.66, again falling
+	short of clinical acceptability. Ridge regression and Bayesian LR
+	demonstrated the most consistent AUC performance (0.599-0.678), while
+	LogitBoost showed the most variable results (0.489-0.615). F1-scores
+	were notably lower across all models and datasets, ranging from
+	0.131-0.360, indicating poor balance between precision and recall.
+	LogitBoost achieved the highest F1-score (0.333-0.360) on some datasets
+	but also the lowest (0.131-0.194) on others. Data augmentation methods
+	showed no clear superiority, with performance varying inconsistently
+	across KDE and Copula augmentation at both 100\% and 200\% levels
+	compared to the initial dataset (Figure~\ref{fig-statm}).
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-statm-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-statm}Statistical Models: Performance Across
+			Datasets}
+		
+	\end{figure}%
+	
+	ghdfgfdgidfihgiufdhiughdf
+	
+	\begin{table}
+		
+		\caption{\label{tbl-sm-perf}Performance Metrics for Statistical Models
+			Across All Datasets}
+		
+		\centering{
+			
+			\centering\begingroup\fontsize{10}{12}\selectfont
+			
+			\resizebox{\linewidth}{!}{
+				\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2cm}ccccccc}
+					\toprule
+					Model & Dataset & AUC & Accuracy & Sensitivity & Specificity & F1-Score & PPV & NPV\\
+					\midrule
+					\textbf{\cellcolor{gray!6}{Bayesian LR}} & \cellcolor{gray!6}{Copula\_100} & \cellcolor{gray!6}{0.6146} & \cellcolor{gray!6}{0.6376} & \cellcolor{gray!6}{0.1176} & \cellcolor{gray!6}{0.9082} & \cellcolor{gray!6}{0.1818} & \cellcolor{gray!6}{0.4} & \cellcolor{gray!6}{0.6642}\\
+					\textbf{Bayesian LR} & Copula\_200 & 0.5988 & 0.6577 & 0.1176 & 0.9388 & 0.1905 & 0.5 & 0.6715\\
+					\textbf{\cellcolor{gray!6}{Bayesian LR}} & \cellcolor{gray!6}{Initial} & \cellcolor{gray!6}{0.6086} & \cellcolor{gray!6}{0.6779} & \cellcolor{gray!6}{0.1569} & \cellcolor{gray!6}{0.9490} & \cellcolor{gray!6}{0.2500} & \cellcolor{gray!6}{0.61539999999999995} & \cellcolor{gray!6}{0.6838}\\
+					\textbf{Bayesian LR} & KDE\_100 & 0.6421 & 0.6711 & 0.1961 & 0.9184 & 0.2899 & 0.55559999999999998 & 0.6870\\
+					\textbf{\cellcolor{gray!6}{Bayesian LR}} & \cellcolor{gray!6}{KDE\_200} & \cellcolor{gray!6}{0.6449} & \cellcolor{gray!6}{0.6644} & \cellcolor{gray!6}{0.1569} & \cellcolor{gray!6}{0.9286} & \cellcolor{gray!6}{0.2424} & \cellcolor{gray!6}{0.5333} & \cellcolor{gray!6}{0.6791}\\
+					\addlinespace
+					\textbf{Logistic Reg} & Copula\_100 & 0.6140 & 0.6376 & 0.1176 & 0.9082 & 0.1818 & 0.4 & 0.6642\\
+					\textbf{\cellcolor{gray!6}{Logistic Reg}} & \cellcolor{gray!6}{Copula\_200} & \cellcolor{gray!6}{0.5982} & \cellcolor{gray!6}{0.6577} & \cellcolor{gray!6}{0.1176} & \cellcolor{gray!6}{0.9388} & \cellcolor{gray!6}{0.1905} & \cellcolor{gray!6}{0.5} & \cellcolor{gray!6}{0.6715}\\
+					\textbf{Logistic Reg} & Initial & 0.6090 & 0.6779 & 0.1569 & 0.9490 & 0.2500 & 0.61539999999999995 & 0.6838\\
+					\textbf{\cellcolor{gray!6}{Logistic Reg}} & \cellcolor{gray!6}{KDE\_100} & \cellcolor{gray!6}{0.6431} & \cellcolor{gray!6}{0.6644} & \cellcolor{gray!6}{0.1961} & \cellcolor{gray!6}{0.9082} & \cellcolor{gray!6}{0.2857} & \cellcolor{gray!6}{0.52629999999999999} & \cellcolor{gray!6}{0.6846}\\
+					\textbf{Logistic Reg} & KDE\_200 & 0.6447 & 0.6644 & 0.1569 & 0.9286 & 0.2424 & 0.5333 & 0.6791\\
+					\addlinespace
+					\textbf{\cellcolor{gray!6}{LogitBoost}} & \cellcolor{gray!6}{Copula\_100} & \cellcolor{gray!6}{0.5428} & \cellcolor{gray!6}{0.4631} & \cellcolor{gray!6}{0.3922} & \cellcolor{gray!6}{0.5000} & \cellcolor{gray!6}{0.3333} & \cellcolor{gray!6}{0.28989999999999999} & \cellcolor{gray!6}{0.6125}\\
+					\textbf{LogitBoost} & Copula\_200 & 0.5064 & 0.5503 & 0.3137 & 0.6735 & 0.3232 & 0.33329999999999999 & 0.6535\\
+					\textbf{\cellcolor{gray!6}{LogitBoost}} & \cellcolor{gray!6}{Initial} & \cellcolor{gray!6}{0.5839} & \cellcolor{gray!6}{0.5705} & \cellcolor{gray!6}{0.3529} & \cellcolor{gray!6}{0.6837} & \cellcolor{gray!6}{0.3600} & \cellcolor{gray!6}{0.36730000000000002} & \cellcolor{gray!6}{0.6700}\\
+					\textbf{LogitBoost} & KDE\_100 & 0.4888 & 0.6040 & 0.1176 & 0.8571 & 0.1690 & 0.3 & 0.6512\\
+					\textbf{\cellcolor{gray!6}{LogitBoost}} & \cellcolor{gray!6}{KDE\_200} & \cellcolor{gray!6}{0.5000} & \cellcolor{gray!6}{0.6443} & \cellcolor{gray!6}{0.0784} & \cellcolor{gray!6}{0.9388} & \cellcolor{gray!6}{0.1311} & \cellcolor{gray!6}{0.4} & \cellcolor{gray!6}{0.6619}\\
+					\addlinespace
+					\textbf{Ridge} & Copula\_100 & 0.6287 & 0.6577 & 0.0000 & 1.0000 & NA & NA & 0.6577\\
+					\textbf{\cellcolor{gray!6}{Ridge}} & \cellcolor{gray!6}{Copula\_200} & \cellcolor{gray!6}{0.5990} & \cellcolor{gray!6}{0.6644} & \cellcolor{gray!6}{0.1176} & \cellcolor{gray!6}{0.9490} & \cellcolor{gray!6}{0.1935} & \cellcolor{gray!6}{0.54549999999999998} & \cellcolor{gray!6}{0.6739}\\
+					\textbf{Ridge} & Initial & 0.6443 & 0.6577 & 0.0000 & 1.0000 & NA & NA & 0.6577\\
+					\textbf{\cellcolor{gray!6}{Ridge}} & \cellcolor{gray!6}{KDE\_100} & \cellcolor{gray!6}{0.6511} & \cellcolor{gray!6}{0.6577} & \cellcolor{gray!6}{0.0000} & \cellcolor{gray!6}{1.0000} & \cellcolor{gray!6}{NA} & \cellcolor{gray!6}{NA} & \cellcolor{gray!6}{0.6577}\\
+					\textbf{Ridge} & KDE\_200 & 0.6453 & 0.6711 & 0.1569 & 0.9388 & 0.2462 & 0.57140000000000002 & 0.6815\\
+					\bottomrule
+			\end{tabular}}
+			\endgroup{}
+			
+		}
+		
+	\end{table}%
+	
+	\subsection{Machine Learning Models}\label{machine-learning-models}
+	
+	Machine learning model performance showed distinct patterns across
+	evaluation metrics and datasets as we can see in Figure~\ref{fig-ml}.
+	For accuracy, most models maintained relatively stable performance
+	(0.62-0.68) across all five datasets, with SVM polynomial consistently
+	achieving the highest values near the 0.70 clinical benchmark. AUC
+	values demonstrated more variability, with GBM and XGBoost generally
+	outperforming other models (0.60-0.66), while Neural Network
+	consistently achieved the lowest scores (approximately 0.46) across all
+	datasets. Random Forest and SVM radial showed intermediate but stable
+	AUC performance (0.52-0.60). F1-scores revealed the greatest inter-model
+	differences, with GBM and XGBoost achieving the highest values
+	(0.35-0.45), Random Forest showing moderate performance (0.30-0.35), and
+	SVM models displaying highly variable results. Neural Network failed to
+	produce valid F1-scores due to zero sensitivity. No clear pattern
+	emerged regarding superior performance of any particular augmentation
+	method, with model rankings remaining relatively consistent across the
+	initial, KDE, and Copula augmented datasets at both 100\% and 200\%
+	augmentation levels.
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-ml-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-ml}ML Models performance across metrics}
+		
+	\end{figure}%
+	
+	Machine learning models demonstrated varying performance profiles across
+	the five datasets (Table~\ref{tbl-ml}). Gradient Boosting Machine (GBM)
+	achieved the highest mean AUC (0.636 ± 0.021, range: 0.606-0.663) and
+	competitive accuracy (0.654 ± 0.020), with moderate sensitivity (0.325 ±
+	0.045) and good specificity (0.824 ± 0.051). XGBoost performed
+	comparably with mean AUC of 0.626 ± 0.033 (range: 0.585-0.659) and
+	F1-score of 0.388 ± 0.049. SVM with polynomial kernel achieved AUC of
+	0.623 ± 0.016 (range: 0.602-0.639) and the highest accuracy (0.681 ±
+	0.010), though with very low sensitivity (0.110 ± 0.067) and high
+	specificity (0.978 ± 0.022). Random Forest showed moderate performance
+	(AUC: 0.565 ± 0.026, range: 0.531-0.589) with balanced sensitivity
+	(0.271 ± 0.035) and specificity (0.855 ± 0.018). SVM with radial kernel
+	achieved AUC of 0.552 ± 0.030 with extremely low sensitivity (0.016 ±
+	0.016). Artificial Neural Network performed poorly across all metrics,
+	with AUC of 0.461 and zero sensitivity, indicating complete failure to
+	identify positive cases despite 98\% specificity (Table~\ref{tbl-ml}).
+	
+	\begin{table}
+		
+		\caption{\label{tbl-ml}ML models summary statistics}
+		
+		\centering{
+			
+			\caption{\label{tab:tbl-ml}Summary Statistics for Machine Learning Models}
+			\centering
+			\resizebox{\linewidth}{!}{
+				\fontsize{10}{12}\selectfont
+				\begin{tabular}[t]{lccccccc}
+					\toprule
+					Model & n & AUC
+					(Mean ± SD) & AUC Range & Accuracy & Sensitivity & Specificity & F1-Score\\
+					\midrule
+					\cellcolor{gray!6}{gbm} & \cellcolor{gray!6}{5} & \cellcolor{gray!6}{0.636 ± 0.021} & \cellcolor{gray!6}{{}[0.606 - 0.663]} & \cellcolor{gray!6}{0.654 ± 0.020} & \cellcolor{gray!6}{0.325 ± 0.045} & \cellcolor{gray!6}{0.824 ± 0.051} & \cellcolor{gray!6}{0.390 ± 0.025}\\
+					nnet & 5 & 0.461 ± 0.000 & {}[0.461 - 0.461] & 0.644 ± 0.000 & 0.000 ± 0.000 & 0.980 ± 0.000 & NaN ± NA\\
+					\cellcolor{gray!6}{rf} & \cellcolor{gray!6}{5} & \cellcolor{gray!6}{0.565 ± 0.026} & \cellcolor{gray!6}{{}[0.531 - 0.589]} & \cellcolor{gray!6}{0.655 ± 0.022} & \cellcolor{gray!6}{0.271 ± 0.035} & \cellcolor{gray!6}{0.855 ± 0.018} & \cellcolor{gray!6}{0.349 ± 0.043}\\
+					svm_poly & 5 & 0.623 ± 0.016 & {}[0.602 - 0.639] & 0.681 ± 0.010 & 0.110 ± 0.067 & 0.978 ± 0.022 & 0.183 ± 0.103\\
+					\cellcolor{gray!6}{svm_rad} & \cellcolor{gray!6}{5} & \cellcolor{gray!6}{0.552 ± 0.030} & \cellcolor{gray!6}{{}[0.523 - 0.596]} & \cellcolor{gray!6}{0.642 ± 0.029} & \cellcolor{gray!6}{0.016 ± 0.016} & \cellcolor{gray!6}{0.967 ± 0.046} & \cellcolor{gray!6}{0.047 ± 0.022}\\
+					\addlinespace
+					xgb & 5 & 0.626 ± 0.033 & {}[0.585 - 0.659] & 0.658 ± 0.015 & 0.322 ± 0.070 & 0.833 ± 0.049 & 0.388 ± 0.049\\
+					\bottomrule
+			\end{tabular}}
+			
+		}
+		
+	\end{table}%
+	
+	\subsubsection{Comparative Analysis}\label{comparative-analysis}
+	
+	\paragraph{Models metrics
+		distribution}\label{models-metrics-distribution}
+	
+	Statistical comparison between machine learning and statistical models
+	using non-parametric Wilcoxon rank-sum tests revealed mixed results
+	(Table~\ref{tbl-test}). For AUC, no significant difference was detected
+	between model types (p=0.194), indicating comparable discriminatory
+	ability. Similarly, accuracy showed no significant difference (p=0.556),
+	suggesting both approaches achieved similar classification rates.
+	However, F1-score demonstrated a statistically significant difference
+	(p=0.028), with machine learning models achieving superior balance
+	between precision and recall (Table~\ref{tbl-test}). These findings
+	indicate that while machine learning and statistical models performed
+	equivalently in terms of overall discrimination and classification
+	accuracy, machine learning models better balanced the identification of
+	positive cases (sensitivity) with precision, particularly important
+	given the class imbalance in the dataset.
+	
+	\begin{table}
+		
+		\caption{\label{tbl-test}Wilcoxon Rank-Sum Test: ML vs Statistical
+			Models}
+		
+		\centering{
+			
+			\centering
+			\begin{tabular}{lcl}
+				\toprule
+				Metric & p-value & Interpretation\\
+				\midrule
+				AUC & 0.194 & No significant difference\\
+				Accuracy & 0.556 & No significant difference\\
+				F1-Score & 0.028 & Significant difference\\
+				\bottomrule
+			\end{tabular}
+			
+		}
+		
+	\end{table}%
+	
+	Figure~\ref{fig-ml-comparison} revealed similar overall profiles between
+	statistical (n=20) and machine learning models (n=30). Both model types
+	achieved comparable AUC (approximately 0.60-0.61), indicating equivalent
+	discriminatory capacity. Accuracy was similar between groups, centered
+	around 0.65, below the clinical benchmark. NPV (Negative Predictive
+	Value) was high for both model types (approximately 0.67-0.68),
+	reflecting good performance in correctly identifying non-complicated
+	cases. Sensitivity was low for both approaches (approximately
+	0.15-0.20), indicating poor detection of complicated cases. F1-score
+	showed the greatest distinction, with machine learning models achieving
+	slightly higher values (approximately 0.29) compared to statistical
+	models (approximately 0.24), consistent with the significant difference
+	identified in the Wilcoxon test (p=0.194). The overlapping polygons
+	demonstrate that neither modeling approach substantially outperformed
+	the other, with both struggling particularly in sensitivity and F1-score
+	metrics
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-ml-comparison-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-ml-comparison}Performance Comparison: Statistical vs
+			Machine Learning Models}
+		
+	\end{figure}%
+	
+	Distribution analysis revealed distinct performance patterns between
+	machine learning and statistical models across three key metrics
+	(Figure~\ref{fig-combined}). For accuracy, machine learning models
+	(μ=0.655) outperformed statistical models (μ=0.638), with SVM polynomial
+	achieving the highest individual score (0.691) compared to Logistic
+	Regression (0.678) among statistical models. Both distributions showed
+	relatively tight interquartile ranges, indicating consistent performance
+	within each model type. AUC distributions demonstrated machine learning
+	models (μ=0.577) underperforming relative to statistical models
+	(μ=0.600), with GBM reaching 0.663 compared to Ridge regression's 0.651.
+	Both model types remained well below the ``Good'' threshold (0.70) and
+	far from ``Excellent'' (0.75), with all values clustering closer to
+	random performance (0.50). F1-score distributions showed the greatest
+	difference, with machine learning models (μ=0.291) substantially
+	exceeding statistical models (μ=0.239). XGBoost achieved the highest
+	F1-score (0.457) compared to LogitBoost (0.360). Statistical models
+	exhibited greater F1-score variability with several outliers at lower
+	values, while machine learning models showed more consistent but
+	universally low performance relative to the balanced performance
+	benchmark (50\%) (Figure~\ref{fig-combined}).
+	
+	\begin{verbatim}
+		TableGrob (3 x 1) "arrange": 3 grobs
+		z     cells    name           grob
+		1 1 (1-1,1-1) arrange gtable[layout]
+		2 2 (2-2,1-1) arrange gtable[layout]
+		3 3 (3-3,1-1) arrange gtable[layout]
+	\end{verbatim}
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-combined-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-combined}Metrics distribution by dataset}
+		
+	\end{figure}%
+	
+	\paragraph{Best overall models}\label{best-overall-models}
+	
+	Using the composite performance index (40\% AUC, 30\% Accuracy, 30\%
+	F1-Score), GBM on the KSE at 100\% and 200\% achieved the two highest
+	score (Index = 0.908 and 0.907), followed by XGBoost (Index = 0.898).
+	
+	Sensitivity analysis evaluated model selection robustness across five
+	different metric weighting schemes (Table~\ref{tbl-sensi}). Under the
+	proposed weighting (40\% AUC, 30\% Accuracy, 30\% F1-Score), GBM on KDE
+	at 100\% achieved the highest composite index (0.9084). Equal weighting
+	(33\% each) produced nearly identical results, with GBM on KDE at 100\%
+	scoring 0.9077. When prioritizing AUC (50\% weight), GBM on KDE at 200\%
+	emerged as optimal (index: 0.9226). F1-heavy weighting (40\% F1-Score)
+	favored XGBoost on Copula at 100\% (index: 0.9067), representing the
+	only scenario where GBM was not selected as best model. Accuracy-heavy
+	weighting (40\% Accuracy) returned to GBM on KDE at 100\% (index:
+	0.9111). GBM remained the top performer under four of five weighting
+	schemes, demonstrating robust superiority regardless of metric
+	prioritization. The KDE augmentation method at 100\% or 200\%
+	consistently produced the best-performing datasets across most weighting
+	schemes (Table~\ref{tbl-sensi}).
+	
+	\begin{table}
+		
+		\caption{\label{tbl-sensi}Sensitivity Analysis}
+		
+		\centering{
+			
+			\centering\begingroup\fontsize{11}{13}\selectfont
+			
+			\begin{tabular}{>{}llllc}
+				\toprule
+				Weighting Scheme & Weight Distribution (AUC,ACC,F1)\% & Best Model & Best Dataset & Index Value\\
+				\midrule
+				\cellcolor[HTML]{E3F2FD}{\textbf{\textbf{\cellcolor{gray!6}{Proposed}}}} & \cellcolor[HTML]{E3F2FD}{\textbf{\cellcolor{gray!6}{(40, 30, 30)}}} & \cellcolor[HTML]{E3F2FD}{\textbf{\cellcolor{gray!6}{gbm}}} & \cellcolor[HTML]{E3F2FD}{\textbf{\cellcolor{gray!6}{KDE\_100}}} & \cellcolor[HTML]{E3F2FD}{\textbf{\cellcolor{gray!6}{0.9084}}}\\
+				\textbf{Equal} & (33, 33, 33) & gbm & KDE\_100 & 0.9077\\
+				\textbf{\cellcolor{gray!6}{AUC-Heavy}} & \cellcolor{gray!6}{(50, 25, 25} & \cellcolor{gray!6}{gbm} & \cellcolor{gray!6}{KDE\_200} & \cellcolor{gray!6}{0.9226}\\
+				\textbf{F1-Heavy} & (30, 30, 40 & xgb & Copula\_100 & 0.9067\\
+				\textbf{\cellcolor{gray!6}{Accuracy-Heavy}} & \cellcolor{gray!6}{(30, 40, 30} & \cellcolor{gray!6}{gbm} & \cellcolor{gray!6}{KDE\_100} & \cellcolor{gray!6}{0.9111}\\
+				\bottomrule
+			\end{tabular}
+			\endgroup{}
+			
+		}
+		
+	\end{table}%
+	
+	\paragraph{Variable importance and significant
+		predictors}\label{variable-importance-and-significant-predictors}
+	
+	The best statistical model (Bayesian Logistic Regression on KDE at
+	200\%) identified 11 significant predictors (p\textless0.05)
+	(Figure~\ref{fig-importance}). LOXEN treatment showed the strongest risk
+	association (OR: 2.31, 95\% CI: 1.45-3.68), indicating 2.3-fold
+	increased odds of complications. Number of children (OR: 1.68, CI:
+	1.06-2.64), diastolic blood pressure (OR: 1.61, CI: 1.22-2.13), pulse
+	rate (OR: 1.51, CI: 1.12-2.04), and gestational age (OR: 1.01, CI:
+	1.00-1.02) were positive risk factors. Protective factors included
+	cesarean section (OR: 0.62, CI: 0.39-0.97), age ≥35 years (OR: 0.67, CI:
+	0.46-0.96), referral status (OR: 0.72, CI: 0.56-0.92), temperature (OR:
+	0.74, CI: 0.58-0.95), and positive Rhesus factor (OR: 1.02, CI:
+	1.01-1.03) (Figure~\ref{fig-importance}).
+	
+	The best machine learning model (GBM on KDE at 100\%) identified
+	multiple pregnancy as the most important predictor (importance score:
+	100), followed by pulse rate (82.3), gestational age (71.1), and age
+	group 25-34 (68.2). Diastolic blood pressure (61.4), temperature (60),
+	platelet count (57.5), cesarean section (55.3), referral status (46.7),
+	and number of children (36.6) also contributed substantially to
+	predictions (Figure~\ref{fig-importance}). The divergence in variable
+	rankings between statistical and machine learning approaches reflects
+	their different mechanisms for capturing predictive relationships, with
+	the machine learning model placing greatest emphasis on multiple
+	pregnancy while the statistical model identified LOXEN treatment as most
+	strongly associated with complications.
+	
+	\begin{verbatim}
+		TableGrob (1 x 2) "arrange": 2 grobs
+		z     cells    name           grob
+		1 1 (1-1,1-1) arrange gtable[layout]
+		2 2 (1-1,2-2) arrange gtable[layout]
+	\end{verbatim}
+	
+	\begin{figure}
+		
+		\centering{
+			
+			\pandocbounded{\includegraphics[keepaspectratio]{quarto-draft_files/figure-pdf/fig-importance-1.pdf}}
+			
+		}
+		
+		\caption{\label{fig-importance}Best Models}
+		
+	\end{figure}%
+	
+	\subsection{Discussion}\label{discussion}
+	
+	\subsubsection{Principal findings}\label{principal-findings}
+	
+	This study compared statistical and machine learning approaches for
+	predicting maternal complications in 780 women with severe preeclampsia
+	and eclampsia in Benin. Our principal findings reveal that both modeling
+	approaches achieved moderate but suboptimal performance, with no
+	statistically significant differences in AUC (p=0.194) or accuracy
+	(p=0.556), though machine learning models demonstrated superior
+	F1-scores (p=0.028) (Table~\ref{tbl-test},
+	Figure~\ref{fig-ml-comparison} ). The best performing model was Gradient
+	Boosting Machine on KDE-augmented data (composite index: 0.908),
+	achieving AUC of 0.663 and accuracy of 0.691 (Table~\ref{tbl-sensi},
+	Figure~\ref{fig-combined}), which remained below the conventional
+	clinical threshold of 0.70 for reliable prediction tools.
+	
+	The modest predictive performance observed in our study aligns with
+	findings from other low-resource settings.
+	{[}\citeproc{ref-antwi2017}{19}{]} reported AUC values of 0.60-0.77 for
+	preeclampsia prediction models in Ghana. This suggests inherent
+	challenges in predicting complications from hypertensive disorders in
+	resource-limited contexts, where data quality, limited biomarkers, and
+	unmeasured confounders may constrain model performance. Our finding that
+	machine learning models did not substantially outperform statistical
+	approaches (Figure~\ref{fig-ml-comparison}, Figure~\ref{fig-combined})
+	contrasts with some high-income country studies where XGboost achieved
+	AUC \textgreater0.90 ({[}\citeproc{ref-li2021}{50}{]}), but supports
+	recent systematic reviews indicating that complex algorithms do not
+	consistently improve prediction in settings with limited predictor
+	availability ({[}\citeproc{ref-kleinrouweler2014}{35}{]}).
+	
+	Data augmentation using KDE and Copula methods successfully addressed
+	class imbalance (Figure~\ref{fig-des2}: 65\% no complications vs 35\%
+	complications) but did not dramatically enhance model performance. While
+	augmentation improved F1-scores by enabling better
+	sensitivity-specificity balance, AUC and accuracy remained relatively
+	stable across initial, KDE, and Copula datasets at both 100\% and 200\%
+	augmentation levels (Figure~\ref{fig-statm}, Figure~\ref{fig-ml}). This
+	suggests that synthetic data generation preserved distributional
+	characteristics without introducing spurious patterns, consistent with
+	findings by {[}\citeproc{ref-fernuxe1ndez2018}{51}{]} on imbalanced
+	datasets. However, the persistent modest performance indicates that
+	class imbalance was not the primary limitation, rather, the available
+	clinical predictors may lack sufficient discriminatory power for this
+	outcome.
+	
+	Variable importance analysis revealed multiple pregnancy, pulse rate,
+	and gestational age as key predictors in the best machine learning
+	model, while the best statistical model identified LOXEN treatment (OR:
+	2.31, 95\% CI: 1.45-3.68), diastolic blood pressure (OR: 1.61, 95\% CI:
+	1.22-2.13), and number of children (OR: 1.68, 95\% CI: 1.06-2.64) as
+	significant risk factors (Figure~\ref{fig-importance}). The prominence
+	of hemodynamic parameters (pulse, diastolic BP) aligns with
+	pathophysiological understanding of preeclampsia progression and
+	supports findings from previous studies
+	({[}\citeproc{ref-jhee2019}{52}{]}; {[}\citeproc{ref-ukah2017}{14}{]}).
+	Notably, LOXEN treatment showed strong association with complications
+	(OR: 2.31), likely reflecting confounding by indication, women receiving
+	antihypertensive treatment had more severe disease at baseline. Similar
+	treatment-outcome associations have been documented in observational
+	preeclampsia studies ({[}\citeproc{ref-magee2014}{53}{]}), where
+	medication use serves as a proxy for disease severity rather than a
+	causal risk factor.
+	
+	The low sensitivity (15-33\%) but high specificity (82-98\%) observed
+	across models (Table~\ref{tbl-ml}, Table~\ref{tbl-sm-perf}) reflects the
+	optimization toward overall accuracy rather than balanced detection.
+	This pattern is particularly pronounced in statistical models, where
+	conventional logistic regression achieved high NPV (66-68\%) but failed
+	to identify most complication cases. The significantly higher F1-scores
+	in machine learning models (μ=0.291 vs 0.239, p=0.028)
+	(Figure~\ref{fig-combined}) demonstrate better handling of this
+	imbalance through ensemble methods and adaptive weighting, though
+	absolute performance remained suboptimal for clinical deployment.
+	
+	\subsubsection{Clinical implication}\label{clinical-implication}
+	
+	Despite modest performance metrics, this study provides important
+	insights for maternal health surveillance in low-resource settings.
+	First, the identification of readily available clinical predictors,
+	pulse rate, blood pressure, and multiple pregnancy
+	(Figure~\ref{fig-importance}), that contribute meaningfully to risk
+	stratification suggests potential for simple triage tools. Even models
+	with AUC of 0.63-0.66 can support clinical decision-making when
+	integrated with existing protocols, particularly for identifying very
+	high-risk patients requiring immediate referral or intensive monitoring
+	(Kleinrouweler et al., 2016). In resource-constrained settings like
+	Benin, where advanced laboratory testing and imaging are often
+	unavailable, prediction models using only vital signs and obstetric
+	history may enhance risk stratification at primary care level.
+	
+	The finding that cesarean section showed protective association (OR:
+	0.62, 95\% CI: 0.39-0.97) (Figure~\ref{fig-importance}) warrants careful
+	interpretation. This likely reflects appropriate obstetric intervention
+	in response to deteriorating maternal condition, with timely delivery
+	preventing progression to complications.
+	{[}\citeproc{ref-vogel2015}{54}{]} documented similar associations in
+	sub-Saharan Africa, where cesarean delivery for maternal indications
+	reduced severe morbidity. Similarly, the protective effect of referral
+	status ( Table~\ref{tbl-des1} , Figure~\ref{fig-des3}) and age ≥35 years
+	may indicate unmeasured confounding related to care-seeking behavior and
+	healthcare provider vigilance. These findings underscore the importance
+	of ensuring access to emergency obstetric care and maintaining high
+	clinical suspicion in referred and older patients, even when routine
+	risk scores suggest lower probability of complications.
+	
+	The complication profile observed, with hepatic dysfunction (48.9\%) and
+	eclampsia (42.3\%) being most frequent (Figure 2)---highlights the
+	advanced disease stage at presentation in our setting. This late
+	presentation limits the predictive window for prevention and suggests
+	that prediction models alone cannot address the underlying delays in
+	recognition and referral that characterize maternal morbidity in
+	low-resource contexts. Effective reduction of complications from severe
+	preeclampsia requires both improved prediction tools and strengthened
+	health systems to enable earlier detection and intervention, consistent
+	with WHO (2014) recommendations for integrated approaches to reducing
+	maternal mortality in sub-Saharan Africa.
+	
+	Finally, the absence of substantial machine learning superiority over
+	conventional logistic regression (Figure~\ref{fig-ml-comparison},
+	Table~\ref{tbl-test}) suggests that implementing complex algorithms may
+	not be justified in routine clinical practice, particularly given
+	computational requirements and interpretability challenges. Logistic
+	regression models achieving comparable performance (Figure 4) offer
+	greater transparency, easier implementation at point of care, and
+	clearer communication of risk to patients and providers. This finding
+	supports recent calls for pragmatic, interpretable prediction tools in
+	maternal health (Kleinrouweler et al., 2016; Ukah et al., 2018), where
+	clinician trust and actionable decision support outweigh marginal
+	performance gains from algorithmic complexity.
+	
+	\newpage
+	
+	\section{Conclusion}\label{conclusion}
+	
+	\newpage
+	
+	\section{Appendix}\label{appendix}
+	
+	\newpage
+	
+	\section*{References}\label{references}
+	\addcontentsline{toc}{section}{References}
+	
+	\phantomsection\label{refs}
+	\begin{CSLReferences}{0}{0}
+		\bibitem[\citeproctext]{ref-bokuda2023}
+		\CSLLeftMargin{1. }%
+		\CSLRightInline{Bokuda, K., Ichihara, A.: Preeclampsia up to
+			date{\textemdash}What{'}s going on? Hypertension Research. 46,
+			1900--1907 (2023). \url{https://doi.org/10.1038/s41440-023-01323-w}}
+		
+		\bibitem[\citeproctext]{ref-y.s.vodouhe2025}
+		\CSLLeftMargin{2. }%
+		\CSLRightInline{Y. S. Vodouhe, T., Aboubakar, M., Ogoudjobi, M.,
+			Dangbemey, P., Vodouhe, M., Tshabu Aguemon, C., Denakpo, J.:
+			Determinants of in-hospital maternal mortality in the atlantique
+			department of benin republic from 2019 to 2022. International Journal of
+			Reproduction, Contraception, Obstetrics and Gynecology. 14, 1425--1431
+			(2025). \url{https://doi.org/10.18203/2320-1770.ijrcog20251220}}
+		
+		\bibitem[\citeproctext]{ref-dimitriadis2023}
+		\CSLLeftMargin{3. }%
+		\CSLRightInline{Dimitriadis, E., Rolnik, D.L., Zhou, W.,
+			Estrada-Gutierrez, G., Koga, K., Francisco, R.P.V., Whitehead, C.,
+			Hyett, J., Silva Costa, F. da, Nicolaides, K., Menkhorst, E.:
+			Pre-eclampsia. Nature Reviews Disease Primers. 9, 1--22 (2023).
+			\url{https://doi.org/10.1038/s41572-023-00417-6}}
+		
+		\bibitem[\citeproctext]{ref-obstetricsandgynaecologystatespecialisthospitalgombe.2022}
+		\CSLLeftMargin{4. }%
+		\CSLRightInline{Obstetrics and Gynaecology, State Specialist Hospital,
+			Gombe., Muhammad, S., El-Nafaty, A.U., Garba, M.B., Kullima, A.A.:
+			Prevalence and outcomes of eclampsia at federal teaching hospital gombe,
+			nigeria. Jewel Journal of Medical Sciences. 3, 117--125 (2022).
+			\url{https://doi.org/10.56167/jjms.2022.0302.05}}
+		
+		\bibitem[\citeproctext]{ref-wang2025}
+		\CSLLeftMargin{5. }%
+		\CSLRightInline{Wang, R., Du, L., Di, J., Duan, Y., Lian, W., Liu, L.,
+			Liu, S., Yang, D., Huo, Y.: Trends and adverse pregnancy outcomes
+			associated with preeclampsia: A multi-centre cross-sectional study in
+			hebei, china. BMC Pregnancy and Childbirth. 25, 528 (2025).
+			\url{https://doi.org/10.1186/s12884-025-07609-w}}
+		
+		\bibitem[\citeproctext]{ref-han2024}
+		\CSLLeftMargin{6. }%
+		\CSLRightInline{Han, S., Zhang, H., He, Y., Chen, Q.: Clinical features
+			of recurrent preeclampsia: a retrospective study of 109 recurrent
+			preeclampsia patients. Hypertension Research. 47, 1410--1419 (2024).
+			\url{https://doi.org/10.1038/s41440-024-01623-9}}
+		
+		\bibitem[\citeproctext]{ref-mulla2007}
+		\CSLLeftMargin{7. }%
+		\CSLRightInline{Mulla, Z.D., Gonzalez-Sanchez, J.L., Nuwayhid, B.S.:
+			Descriptive and clinical epidemiology of preeclampsia and eclampsia in
+			Florida. Ethnicity \& Disease. 17, 736--741 (2007)}
+		
+		\bibitem[\citeproctext]{ref-melesse2025}
+		\CSLLeftMargin{8. }%
+		\CSLRightInline{Melesse, M.F., Aynalem, G.L., Badi, M.B., Aynalem, B.Y.:
+			Maternal outcomes of severe preeclampsia and eclampsia and associated
+			factors among women admitted at referral hospitals of amhara regional
+			state, institutional-based cross-sectional study, north-west ethiopia.
+			Frontiers in Global Women's Health. 6, (2025).
+			\url{https://doi.org/10.3389/fgwh.2025.1555778}}
+		
+		\bibitem[\citeproctext]{ref-okoror2018}
+		\CSLLeftMargin{9. }%
+		\CSLRightInline{Okoror, C.E.M.: Maternal and perinatal outcome in women
+			with eclampsia: A retrospective study at the university of benin
+			teaching hospital. International Journal of Reproduction, Contraception,
+			Obstetrics and Gynecology. 8, 108 (2018).
+			\url{https://doi.org/10.18203/2320-1770.ijrcog20185404}}
+		
+		\bibitem[\citeproctext]{ref-meugene2020}
+		\CSLLeftMargin{10. }%
+		\CSLRightInline{M Eugene, I., J Isaac, A.: Seasonal variations in the
+			incidence of preeclampsia-eclampsia in bayelsa state in the niger delta
+			region of nigeria. Indian Journal of Obstetrics and Gynecology Research.
+			7, 157--162 (2020). \url{https://doi.org/10.18231/j.ijogr.2020.033}}
+		
+		\bibitem[\citeproctext]{ref-jhee2019a}
+		\CSLLeftMargin{11. }%
+		\CSLRightInline{Jhee, J.H., Lee, S., Park, Y., Lee, S.E., Kim, Y.A.,
+			Kang, S.-W., Kwon, J.-Y., Park, J.T.: Prediction model development of
+			late-onset preeclampsia using machine learning-based methods. PLOS ONE.
+			14, e0221202 (2019). \url{https://doi.org/10.1371/journal.pone.0221202}}
+		
+		\bibitem[\citeproctext]{ref-berhan2015}
+		\CSLLeftMargin{12. }%
+		\CSLRightInline{Berhan, Y., Berhan, A.: Should magnesium sulfate be
+			administered to women with mild pre{-}eclampsia? A systematic review of
+			published reports on eclampsia. Journal of Obstetrics and Gynaecology
+			Research. 41, 831--842 (2015). \url{https://doi.org/10.1111/jog.12697}}
+		
+		\bibitem[\citeproctext]{ref-veronique2022}
+		\CSLLeftMargin{13. }%
+		\CSLRightInline{Veronique, T., Moufalilou, A., Mathieu, O., Mohamed, D.,
+			Patrice, D., René, G., Fanny, H., Christiane, T., Benjamin, H., Jutsin
+			Lewis, D.: Maternal and Perinatal Complications of Vascular Pathologies
+			Associated with Pregnancy: Frequency and Associated Factors in a Third
+			Level Maternity in Benin. Journal of Gynecology and Obstetrics. 10, 60
+			(2022). \url{https://doi.org/10.11648/j.jgo.20221002.12}}
+		
+		\bibitem[\citeproctext]{ref-ukah2017}
+		\CSLLeftMargin{14. }%
+		\CSLRightInline{Ukah, U.V., Payne, B., Lee, T., Magee, L.A., Dadelszen,
+			P. von, fullPIERS, Working Groups, miniPIERS: External Validation of the
+			fullPIERS Model for Predicting Adverse Maternal Outcomes in Pregnancy
+			Hypertension in Low- and Middle-Income Countries. Hypertension (Dallas,
+			Tex.: 1979). 69, 705--711 (2017).
+			\url{https://doi.org/10.1161/HYPERTENSIONAHA.116.08706}}
+		
+		\bibitem[\citeproctext]{ref-zhang2025}
+		\CSLLeftMargin{15. }%
+		\CSLRightInline{Zhang, Y., Gu, X., Yang, N., Xue, Y., Ma, L., Wang, Y.,
+			Zhang, H., Jia, K.: Prediction Models for Late-Onset Preeclampsia: A
+			Study Based on Logistic Regression, Support Vector Machine, and Extreme
+			Gradient Boosting Models. Biomedicines. 13, 347 (2025).
+			\url{https://doi.org/10.3390/biomedicines13020347}}
+		
+		\bibitem[\citeproctext]{ref-tesfahun2023}
+		\CSLLeftMargin{16. }%
+		\CSLRightInline{Tesfahun, E., Tadesse, S., Hailu, A., Minda, A., Ekubay,
+			M., Tariku, B., Dagnaw, A.: Prevalence of Preeclampsia and Associated
+			Factors among Antenatal Care Attending Mothers at Tirunesh Beijing
+			General Hospital, Addis Ababa, Ethiopia. Advances in Public Health.
+			2023, 1--5 (2023). \url{https://doi.org/10.1155/2023/1132497}}
+		
+		\bibitem[\citeproctext]{ref-ngowa2015}
+		\CSLLeftMargin{17. }%
+		\CSLRightInline{Ngowa, J.D.K., Kasia, J.M., Alima, J., Domgue, J.F.,
+			Ngassam, A., Bogne, J.B., Mba, S.: Maternal and perinatal complications
+			of severe preeclampsia in three referral hospitals in yaoundé, cameroon.
+			Open Journal of Obstetrics and Gynecology. 05, 723--730 (2015).
+			\url{https://doi.org/10.4236/ojog.2015.512101}}
+		
+		\bibitem[\citeproctext]{ref-ranjbar2024}
+		\CSLLeftMargin{18. }%
+		\CSLRightInline{Ranjbar, A., Montazeri, F., Ghamsari, S.R., Mehrnoush,
+			V., Roozbeh, N., Darsareh, F.: Machine learning models for predicting
+			preeclampsia: a systematic review. BMC Pregnancy and Childbirth. 24, 6
+			(2024). \url{https://doi.org/10.1186/s12884-023-06220-1}}
+		
+		\bibitem[\citeproctext]{ref-antwi2017}
+		\CSLLeftMargin{19. }%
+		\CSLRightInline{Antwi, E., Groenwold, R.H.H., Browne, J.L., Franx, A.,
+			Agyepong, I.A., Koram, K.A., Klipstein-Grobusch, K., Grobbee, D.E.:
+			Development and validation of a prediction model for gestational
+			hypertension in a Ghanaian cohort. BMJ Open. 7, e012670 (2017).
+			\url{https://doi.org/10.1136/bmjopen-2016-012670}}
+		
+		\bibitem[\citeproctext]{ref-who2025}
+		\CSLLeftMargin{20. }%
+		\CSLRightInline{WHO: Pre-eclampsia,
+			\url{https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia},
+			(2025)}
+		
+		\bibitem[\citeproctext]{ref-newman2024}
+		\CSLLeftMargin{21. }%
+		\CSLRightInline{Newman, C., Petruzzi, V., Ramirez, P.T., Hobday, C.:
+			Hypertensive Disorders of Pregnancy. Methodist DeBakey Cardiovascular
+			Journal. 20, 4--12 (2024). \url{https://doi.org/10.14797/mdcvj.1305}}
+		
+		\bibitem[\citeproctext]{ref-karrar2025}
+		\CSLLeftMargin{22. }%
+		\CSLRightInline{Karrar, S.A., Martingano, D.J., Hong, P.L.:
+			\href{http://www.ncbi.nlm.nih.gov/books/NBK570611/}{Preeclampsia}.
+			Presented at the (2025)}
+		
+		\bibitem[\citeproctext]{ref-tomimatsu2019}
+		\CSLLeftMargin{23. }%
+		\CSLRightInline{Tomimatsu, T., Mimura, K., Matsuzaki, S., Endo, M.,
+			Kumasawa, K., Kimura, T.: Preeclampsia: Maternal Systemic Vascular
+			Disorder Caused by Generalized Endothelial Dysfunction Due to Placental
+			Antiangiogenic Factors. International Journal of Molecular Sciences. 20,
+			4246 (2019). \url{https://doi.org/10.3390/ijms20174246}}
+		
+		\bibitem[\citeproctext]{ref-granger2001}
+		\CSLLeftMargin{24. }%
+		\CSLRightInline{Granger, J.P., Alexander, B.T., Llinas, M.T., Bennett,
+			W.A., Khalil, R.A.: Pathophysiology of Hypertension During Preeclampsia
+			Linking Placental Ischemia With Endothelial Dysfunction. Hypertension.
+			38, 718--722 (2001). \url{https://doi.org/10.1161/01.HYP.38.3.718}}
+		
+		\bibitem[\citeproctext]{ref-nankali2013}
+		\CSLLeftMargin{25. }%
+		\CSLRightInline{Nankali, A., Malek-khosravi, Sh., Zangeneh, M., Rezaei,
+			M., Hemati, Z., Kohzadi, M.: Maternal Complications Associated with
+			Severe Preeclampsia. The Journal of Obstetrics and Gynecology of India.
+			63, 112--115 (2013). \url{https://doi.org/10.1007/s13224-012-0283-0}}
+		
+		\bibitem[\citeproctext]{ref-dulay2024}
+		\CSLLeftMargin{26. }%
+		\CSLRightInline{Dulay, A., Goje: Preeclampsia and eclampsia - gynecology
+			and obstetrics,
+			\url{https://www.merckmanuals.com/professional/gynecology-and-obstetrics/antenatal-complications/preeclampsia-and-eclampsia},
+			(2024)}
+		
+		\bibitem[\citeproctext]{ref-ghulmiyyah2012}
+		\CSLLeftMargin{27. }%
+		\CSLRightInline{Ghulmiyyah, L., Sibai, B.: Maternal Mortality From
+			Preeclampsia/Eclampsia. Seminars in Perinatology. 36, 56--59 (2012).
+			\url{https://doi.org/10.1053/j.semperi.2011.09.011}}
+		
+		\bibitem[\citeproctext]{ref-atluri2023}
+		\CSLLeftMargin{28. }%
+		\CSLRightInline{Atluri, N., Beyuo, T.K., Oppong, S.A., Moyer, C.A.,
+			Lawrence, E.R.: Challenges to diagnosing and managing preeclampsia in a
+			low-resource setting: A qualitative study of obstetric provider
+			perspectives from Ghana. PLOS Global Public Health. 3, e0001790 (2023).
+			\url{https://doi.org/10.1371/journal.pgph.0001790}}
+		
+		\bibitem[\citeproctext]{ref-kalambe2024}
+		\CSLLeftMargin{29. }%
+		\CSLRightInline{Kalambe, M.A., Soni, N.N., Ali, S., Bankar, N.J.: An
+			Observational Study of Maternal and Perinatal Outcome in Preeclampsia
+			Cases in a Tertiary Care Center. Cureus. (2024).
+			\url{https://doi.org/10.7759/cureus.59352}}
+		
+		\bibitem[\citeproctext]{ref-chai2025}
+		\CSLLeftMargin{30. }%
+		\CSLRightInline{Chai, L., Li, S., Yin, B., Zhu, X., Zhu, B., Wu, K.:
+			Prevalence, risk factors, and adverse perinatal outcomes in chinese
+			women with preeclampsia: A large retrospective cohort study. Journal of
+			Health, Population and Nutrition. 44, 32 (2025).
+			\url{https://doi.org/10.1186/s41043-025-00778-6}}
+		
+		\bibitem[\citeproctext]{ref-getaneh2021}
+		\CSLLeftMargin{31. }%
+		\CSLRightInline{Getaneh, Y., Fekadu, E., Jemere, A.T., Mengistu, Z.,
+			Tarekegn, G.E., Oumer, M.: Incidence and determinants of adverse
+			outcomes among women who were managed for eclampsia in the University of
+			Gondar Comprehensive Specialized Hospital, Northwest Ethiopia. BMC
+			Pregnancy and Childbirth. 21, (2021).
+			\url{https://doi.org/10.1186/s12884-021-04199-1}}
+		
+		\bibitem[\citeproctext]{ref-melese2019}
+		\CSLLeftMargin{32. }%
+		\CSLRightInline{Melese, M.F., Badi, M.B., Aynalem, G.L.: Perinatal
+			outcomes of severe preeclampsia/eclampsia and associated factors among
+			mothers admitted in Amhara Region referral hospitals, North West
+			Ethiopia, 2018. BMC Research Notes. 12, (2019).
+			\url{https://doi.org/10.1186/s13104-019-4161-z}}
+		
+		\bibitem[\citeproctext]{ref-rebahi2018}
+		\CSLLeftMargin{33. }%
+		\CSLRightInline{Rebahi, H., Elizabeth Still, M., Faouzi, Y., Rhassane El
+			Adib, A.: Risk factors for eclampsia in pregnant women with preeclampsia
+			and positive neurosensory signs. Journal of Turkish Society of Obstetric
+			and Gynecology. 15, 227--234 (2018).
+			\url{https://doi.org/10.4274/tjod.22308}}
+		
+		\bibitem[\citeproctext]{ref-elmugabil2016}
+		\CSLLeftMargin{34. }%
+		\CSLRightInline{Elmugabil, A., Rayis, D.A., Ahmed, M.A., Adam, I.,
+			Gasim, G.I.: O blood group as risk factor for preeclampsia among
+			sudanese women. Open Access Macedonian Journal of Medical Sciences. 4,
+			603--606 (2016). \url{https://doi.org/10.3889/oamjms.2016.108}}
+		
+		\bibitem[\citeproctext]{ref-kleinrouweler2014}
+		\CSLLeftMargin{35. }%
+		\CSLRightInline{Kleinrouweler, C.E., Mol, B.W.: Clinical prediction
+			models for pre-eclampsia: time to take the next step. Ultrasound in
+			Obstetrics \& Gynecology. 44, 249--251 (2014).
+			\url{https://doi.org/10.1002/uog.14638}}
+		
+		\bibitem[\citeproctext]{ref-cochran1977sampling}
+		\CSLLeftMargin{36. }%
+		\CSLRightInline{Cochran, W.G.: Sampling techniques. John Wiley \& Sons,
+			New York (1977)}
+		
+		\bibitem[\citeproctext]{ref-daniel1999biostatistics}
+		\CSLLeftMargin{37. }%
+		\CSLRightInline{Daniel, W.W.: Biostatistics: A foundation for analysis
+			in the health sciences. Wiley, New York (1999)}
+		
+		\bibitem[\citeproctext]{ref-peduzzi1996simulation}
+		\CSLLeftMargin{38. }%
+		\CSLRightInline{Peduzzi, P., Concato, J., Kemper, E., Holford, T.R.,
+			Feinstein, A.R.: A simulation study of the number of events per variable
+			in logistic regression analysis. Journal of Clinical Epidemiology. 49,
+			1373--1379 (1996)}
+		
+		\bibitem[\citeproctext]{ref-vittinghoff2007relaxing}
+		\CSLLeftMargin{39. }%
+		\CSLRightInline{Vittinghoff, E., McCulloch, C.E.: Relaxing the rule of
+			ten events per variable in logistic and cox regression. American Journal
+			of Epidemiology. 165, 710--718 (2007)}
+		
+		\bibitem[\citeproctext]{ref-paul2019}
+		\CSLLeftMargin{40. }%
+		\CSLRightInline{Paul, T.D., Hastie, R., Tong, S., Keenan, E., Hiscock,
+			R., Brownfoot, F.C.: Prediction of adverse maternal outcomes in
+			preeclampsia at term. Pregnancy Hypertension. 18, 75--81 (2019).
+			\url{https://doi.org/10.1016/j.preghy.2019.09.004}}
+		
+		\bibitem[\citeproctext]{ref-kokori2024}
+		\CSLLeftMargin{41. }%
+		\CSLRightInline{Kokori, E., Aderinto, N., Olatunji, G., Komolafe, R.,
+			Babalola, E.A., Isarinade, D.T., Moradeyo, A., Muili, A.O., Yusuf, I.A.,
+			Omoworare, O.T.: Prevalence and materno-fetal outcomes of
+			preeclampsia/eclampsia among pregnant women in nigeria: A systematic
+			review and meta-analysis. European Journal of Medical Research. 29, 482
+			(2024). \url{https://doi.org/10.1186/s40001-024-02086-x}}
+		
+		\bibitem[\citeproctext]{ref-ormesher2023}
+		\CSLLeftMargin{42. }%
+		\CSLRightInline{Ormesher, L., Vause, S., Higson, S., Roberts, A.,
+			Clarke, B., Curtis, S., Ordonez, V., Ansari, F., Everett, T.R., Hordern,
+			C., Mackillop, L., Stern, V., Bonnett, T., Reid, A., Wallace, S.,
+			Oyekan, E., Douglas, H., Cauldwell, M., Reddy, M., Palmer, K., Simpson,
+			M., Brennand, J., Minns, L., Freeman, L., Murray, S., Mary, N.,
+			Castleman, J., Morris, K.R., Haslett, E., Cassidy, C., Johnstone, E.D.,
+			Myers, J.E.: Prevalence of pre-eclampsia and adverse pregnancy outcomes
+			in women with pre-existing cardiomyopathy: a multi-centre retrospective
+			cohort study. Scientific Reports. 13, 153 (2023).
+			\url{https://doi.org/10.1038/s41598-022-26606-z}}
+		
+		\bibitem[\citeproctext]{ref-hosmer2013}
+		\CSLLeftMargin{43. }%
+		\CSLRightInline{Hosmer, D.W., Lemeshow, S., Sturdivant, R.X.: Applied
+			Logistic Regression. Wiley, Hoboken, N.J (2013)}
+		
+		\bibitem[\citeproctext]{ref-hoerl1970}
+		\CSLLeftMargin{44. }%
+		\CSLRightInline{Hoerl, A.E., Kennard, R.W.: Ridge Regression: Biased
+			Estimation for Nonorthogonal Problems. Technometrics. 12, 55--67 (1970).
+			\url{https://doi.org/10.1080/00401706.1970.10488634}}
+		
+		\bibitem[\citeproctext]{ref-friedman2010}
+		\CSLLeftMargin{45. }%
+		\CSLRightInline{Friedman, J., Hastie, T., Tibshirani, R.: Regularization
+			Paths for Generalized Linear Models via Coordinate Descent. Journal of
+			Statistical Software. 33, (2010).
+			\url{https://doi.org/10.18637/jss.v033.i01}}
+		
+		\bibitem[\citeproctext]{ref-hastie2017}
+		\CSLLeftMargin{46. }%
+		\CSLRightInline{Hastie, T., Tibshirani, R., Friedman, J.H.: The elements
+			of statistical learning: data mining, inference, and prediction.
+			Springer, New York, NY (2017)}
+		
+		\bibitem[\citeproctext]{ref-friedman2000}
+		\CSLLeftMargin{47. }%
+		\CSLRightInline{Friedman, J., Hastie, T., Tibshirani, R.: Additive
+			logistic regression: A statistical view of boosting (with discussion and
+			a rejoinder by the authors). The Annals of Statistics. 28, (2000).
+			\url{https://doi.org/10.1214/aos/1016218223}}
+		
+		\bibitem[\citeproctext]{ref-arm}
+		\CSLLeftMargin{48. }%
+		\CSLRightInline{Gelman, A., Su, Y.-S.:
+			\href{https://CRAN.R-project.org/package=arm}{Arm: Data analysis using
+				regression and multilevel/hierarchical models}. (2022)}
+		
+		\bibitem[\citeproctext]{ref-montgomery-csobuxe1n2024}
+		\CSLLeftMargin{49. }%
+		\CSLRightInline{Montgomery-Csobán, T., Kavanagh, K., Murray, P.,
+			Robertson, C., Barry, S.J.E., Ukah, U.V., Payne, B.A., Nicolaides, K.H.,
+			Syngelaki, A., Ionescu, O., Akolekar, R., Hutcheon, J.A., Magee, L.A.,
+			Dadelszen, P. von, Brown, M.A., Davis, G.K., Parker, C., Walters, B.N.,
+			Sass, N., Ansermino, J.M., Cao, V., Cundiff, G.W., Dadelszen, E.C.M.
+			von, Douglas, M.J., Dumont, G.A., Dunsmuir, D.T., Hutcheon, J.A.,
+			Joseph, K.S., Lalji, S., Lee, T., Li, J., Lim, K.I., Lisonkova, S.,
+			Lott, P., Menzies, J.M., Millman, A.L., Palmer, L., Payne, B.A., Qu, Z.,
+			Russell, J.A., Sawchuck, D., Shaw, D., Still, D.K., Ukah, U.V., Wagner,
+			B., Walley, K.R., Hugo, D., Gruslin, T. late A., Tawagi, G., Smith,
+			G.N., Côté, A.-M., Moutquin, J.-M., Ouellet, A.B., Lee, S.K., Duan, T.,
+			Zhou, J., Haniff, T. late F., Mahajan, S., Noovao, A., Karjalainend, H.,
+			Kortelainen, A., Laivuori, H., Ganzevoort, J.W., Groen, H., Kyle, P.M.,
+			Moore, M.P., Pullar, B., Bhutta, Z.A., Qureshi, R.N., Sikandar, R.,
+			Bhutta, T. late S.Z., Cloete, G., Hall, D.R., Papendorp, T. late E. van,
+			Steyn, D.W., Biryabarema, C., Mirembe, F., Nakimuli, A., Allotey, J.,
+			Thangaratinam, S., Nicolaides, K.H., Ionescu, O., Syngelaki, A., Swiet,
+			M. de, Magee, L.A., Dadelszen, P. von, Akolekar, R., Walker, J.J.,
+			Robson, S.C., Broughton-Pipkin, F., Loughna, P., Vatish, M., Redman,
+			C.W.G., Barry, S.J.E., Kavanagh, K., Montgomery-Csobán, T., Murray, P.,
+			Robertson, C., Tsigas, E.Z., Woelkers, D.A., Lindheimer, M.D., Grobman,
+			W.A., Sibai, B.M., Merialdi, M., Widmer, M.: Machine learning-enabled
+			maternal risk assessment for women with pre-eclampsia (the PIERS-ML
+			model): A modelling study. The Lancet Digital Health. 6, e238--e250
+			(2024). \url{https://doi.org/10.1016/S2589-7500(23)00267-4}}
+		
+		\bibitem[\citeproctext]{ref-li2021}
+		\CSLLeftMargin{50. }%
+		\CSLRightInline{Li, Y., Shen, X., Yang, C., Cao, Z., Du, R., Yu, M.,
+			Wang, J., Wang, M.: Novel electronic health records applied for
+			prediction of pre-eclampsia: Machine-learning algorithms. Pregnancy
+			Hypertension. 26, 102--109 (2021).
+			\url{https://doi.org/10.1016/j.preghy.2021.10.006}}
+		
+		\bibitem[\citeproctext]{ref-fernuxe1ndez2018}
+		\CSLLeftMargin{51. }%
+		\CSLRightInline{Fernández, A., García, S., Galar, M., Prati, R.C.,
+			Krawczyk, B., Herrera, F.:
+			\href{https://doi.org/10.1007/978-3-319-98074-4}{Learning from
+				Imbalanced Data Sets}. Springer International Publishing, Cham (2018)}
+		
+		\bibitem[\citeproctext]{ref-jhee2019}
+		\CSLLeftMargin{52. }%
+		\CSLRightInline{Jhee, J.H., Lee, S., Park, Y., Lee, S.E., Kim, Y.A.,
+			Kang, S.-W., Kwon, J.-Y., Park, J.T.: Prediction model development of
+			late-onset preeclampsia using machine learning-based methods. PLOS ONE.
+			14, e0221202 (2019). \url{https://doi.org/10.1371/journal.pone.0221202}}
+		
+		\bibitem[\citeproctext]{ref-magee2014}
+		\CSLLeftMargin{53. }%
+		\CSLRightInline{Magee, L.A., Pels, A., Helewa, M., Rey, E., Von
+			Dadelszen, P., Magee, L.A., Audibert, F., Bujold, E., Côté, A.-M.,
+			Douglas, M.J., Eastabrook, G., Firoz, T., Gibson, P., Gruslin, A.,
+			Hutcheon, J., Koren, G., Lange, I., Leduc, L., Logan, A.G., MacDonell,
+			K.L., Moutquin, J.-M., Sebbag, I.: Diagnosis, Evaluation, and Management
+			of the Hypertensive Disorders of Pregnancy: Executive Summary. Journal
+			of Obstetrics and Gynaecology Canada. 36, 416--438 (2014).
+			\url{https://doi.org/10.1016/S1701-2163(15)30588-0}}
+		
+		\bibitem[\citeproctext]{ref-vogel2015}
+		\CSLLeftMargin{54. }%
+		\CSLRightInline{Vogel, J.P., Betrán, A.P., Vindevoghel, N., Souza, J.P.,
+			Torloni, M.R., Zhang, J., Tunçalp, Ö., Mori, R., Morisaki, N.,
+			Ortiz-Panozo, E., Hernandez, B., Pérez-Cuevas, R., Qureshi, Z.,
+			Gülmezoglu, A.M., Temmerman, M.: Use of the Robson classification to
+			assess caesarean section trends in 21 countries: a secondary analysis of
+			two WHO multicountry surveys. The Lancet Global Health. 3, e260--e270
+			(2015). \url{https://doi.org/10.1016/S2214-109X(15)70094-X}}
+		
+	\end{CSLReferences}
+	
+	
+	
+	
+\end{document}

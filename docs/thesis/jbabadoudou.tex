@@ -1,0 +1,581 @@
+% PROPERLY CORRECTED PREAMBLE - Using Your Chapter Code
+% ================================================================
+
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+
+% DOCUMENT CLASS - Changed to scrreprt to enable \chapter command
+\documentclass[
+a4paper,13pt, mathserif]{scrreprt}  % Changed from scrartcl to scrreprt
+
+% COLORS AND MATH
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{pdfpages}
+\usepackage{qrcode}
+% ================================================================
+% CRITICAL FORMATTING SECTION - For Thesis Requirements
+% ================================================================
+
+% 1. MARGINS: Left 1.5in (binding), others 1in
+ \usepackage[left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
+ %\usepackage[left=1cm, right=1cm, top=2cm, bottom=2.5cm]{geometry}
+%\usepackage[left=1.5cm,right=1.5cm,top=1in,bottom=1in]{geometry}
+% 2. LINE SPACING: Double spacing (2.0) for main text
+\usepackage{setspace}
+\onehalfspacing  % This is your main spacing
+
+% 3. CHAPTER AND SECTION NUMBERING
+\setcounter{secnumdepth}{4}  % Show chapter, section, subsection numbers
+
+% Remove chapter numbers but keep section numbers
+\renewcommand{\thechapter}{}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+
+
+
+% ================================================================
+% FONT CONFIGURATION
+% ================================================================
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+\usepackage{unicode-math} % this also loads fontspec
+\defaultfontfeatures{Scale=MatchLowercase}
+\defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+
+\ifPDFTeX\else
+% xetex/luatex font selection
+\setmainfont{TeX Gyre Termes}  % Times New Roman equivalent
+\setmathfont{Latin Modern Math}
+\fi
+
+% FIX SECTION FONTS 
+\addtokomafont{disposition}{\rmfamily} 
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+	\usepackage[]{microtype}
+	\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+
+% ================================================================
+% KOMA-SCRIPT CONFIGURATION
+% ================================================================
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+	\IfFileExists{parskip.sty}{%
+		\usepackage{parskip}
+	}{% else
+		\setlength{\parindent}{0pt}
+		\setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+	\KOMAoptions{parskip=half}}
+\makeatother
+
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}{
+	\@ifstar
+	\xxxParagraphStar
+	\xxxParagraphNoStar
+}
+\newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+\newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}{
+	\@ifstar
+	\xxxSubParagraphStar
+	\xxxSubParagraphNoStar
+}
+\newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+\newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+% ================================================================
+% CHAPTER FORMATTING - Manual style
+% ================================================================
+\makeatletter
+% Font size controls for chapter heading
+\newcommand{\chapterlabelsize}{\large}   % Size for "Chapter one"
+\newcommand{\chaptertitlesize}{\Large}    % Size for the chapter title
+% Define chapter number words
+\newcommand{\thechapterwords}{%
+	\ifcase\value{chapter}\or one\or two\or three\or four\or
+	five\or six\or seven\or eight\or nine\or ten\or
+	eleven\or twelve\fi}
+
+% Thick rule fill
+\def\thickhrulefill{\leavevmode \leaders \hrule height 4pt \hfill \kern \z@}
+
+% Chapter heading for numbered chapters
+\def\@makechapterhead#1{%
+	\vspace*{50\p@}%
+	{\parindent \z@ \centering \reset@font
+		% Chapter number with thick lines
+		\thickhrulefill\quad
+		\Large\scshape Chapter \thechapterwords
+		\quad \thickhrulefill
+		\par\nobreak
+		\vspace*{15\p@}%
+		\interlinepenalty\@M
+		% Thin line above title
+		\hrule height 0.8pt
+		\vspace*{15\p@}%
+		% Chapter title
+		\Huge \bfseries #1\par\nobreak
+		\par
+		\vspace*{15\p@}%
+		% Thin line below title
+		\hrule height 0.8pt
+		\vskip 40\p@
+}}
+
+% Chapter heading for unnumbered chapters (\chapter*)
+\def\@makeschapterhead#1{%
+	\vspace*{50\p@}%
+	{\parindent \z@ \centering \reset@font
+		% Just thick line (no chapter number)
+		\thickhrulefill
+		\par\nobreak
+		\vspace*{15\p@}%
+		\interlinepenalty\@M
+		\hrule height 0.8pt
+		\vspace*{15\p@}%
+		\Huge \bfseries #1\par\nobreak
+		\par
+		\vspace*{15\p@}%
+		\hrule height 0.8pt
+		\vskip 40\p@
+}}
+
+\makeatother
+
+% ================================================================
+% TABLES AND FIGURES
+% ================================================================
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+	\sbox\pandoc@box{#1}%
+	\Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+	\Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+	\ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+	\ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+	\else\usebox{\pandoc@box}%
+	\fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+% Additional table packages
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+
+% ================================================================
+% CITATIONS AND BIBLIOGRAPHY
+% ================================================================
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+	\begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+% allow citations to break across lines
+\let\@cite@ofmt\@firstofone
+% avoid brackets around text for \cite:
+\def\@biblabel#1{}
+\def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+{\begin{list}{}{%
+			\setlength{\itemindent}{0pt}
+			\setlength{\leftmargin}{0pt}
+			\setlength{\parsep}{0pt}
+			% turn on hanging indent if param 1 is 1
+			\ifodd #1
+			\setlength{\leftmargin}{\cslhangindent}
+			\setlength{\itemindent}{-1\cslhangindent}
+			\fi
+			% set entry spacing
+			\setlength{\itemsep}{#2\baselineskip}}}
+	{\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+
+
+
+
+
+% ================================================================
+% MISCELLANEOUS SETTINGS
+% ================================================================
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+	\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Additional math packages
+\usepackage{amsmath}      % Core math environments (align, split, etc.)
+\usepackage{amssymb}      % Extended math symbols (ℝ, ∞, etc.)
+\usepackage{amsfonts}     % Additional fonts for math
+\usepackage{mathtools}    % Enhancements to amsmath
+\usepackage{bm}           % Bold math symbols
+
+% ================================================================
+% HEADERS AND FOOTERS
+% ================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Clear all headers and footers
+
+% Header configuration
+\fancyhead[LE]{\emph{\rightmark}}  % Center Even: section name
+\fancyhead[LO]{\emph{\leftmark}}   % Center Odd: chapter name
+\fancyhead[RO,LE]{\thepage}        % Right Odd, Left Even: page numbers
+
+% Redefine chapter mark to remove "CHAPTER ."
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+% Footer configuration
+\fancyfoot[LE,RO]{\tiny \textbf{Master of Science (MS) in Biostatistics} 
+	\\ \textbf{joaobabadoudou@gmail.com ©2025}}
+\fancyfoot[LO,RE]{\tiny \emph{\textbf{UAC-FSA-LABEF 2024-2025}}}
+
+% Header and footer rules
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{1.5pt}
+
+% Plain style for chapter pages
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\fancyfoot[LE,RO]{\tiny \textbf{Master of Science (MS) in Biostatistics} 
+		\\ \textbf{joaobabadoudou@gmail.com ©2025}}
+	\fancyfoot[LO,RE]{\tiny \emph{\textbf{UAC-FSA-LABEF 2024-2025}}}
+	\renewcommand{\headrulewidth}{0pt}
+	\renewcommand{\footrulewidth}{1.5pt}
+}
+
+% ================================================================
+% HYPERLINKS AND PDF METADATA
+% ================================================================
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+
+\usepackage{hyperref}
+\hypersetup{
+	pdftitle={Statistical and Machine Learning models for predicting maternal complications in severe preeclampsia and eclampsia},
+	pdfauthor={Joao BABADOUDOU},
+	colorlinks=true,      % MUST be true to see colors
+	linkcolor=black,      % Figures, Tables, and Section numbers will be BLACK
+	filecolor=Maroon,
+	citecolor=blue,       % Bibliography citations [1] or (Author, Year) will be BLUE
+	urlcolor=black,        % URLs will be BLUE
+	pdfcreator={LaTeX via pandoc}
+}
+
+% ================================================================
+% PARAGRAPH AND EQUATION SETTINGS
+% ================================================================
+\setlength{\parindent}{15pt}        % Paragraph indentation
+\numberwithin{equation}{section}     % Number equations by section
+
+
+% Fix table/figure numbering (remove the dot)
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+% Add to your preamble:
+\usepackage{chngcntr}
+
+% Remove chapter numbering from tables and figures
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
+
+% This will make tables numbered as: Table 1, Table 2, Table 3...
+% Instead of: Table .1, Table .2, etc.
+% Fix float placement
+\usepackage{placeins}
+\let\Oldsection\section
+\renewcommand{\section}{\FloatBarrier\Oldsection}
+
+% Use [H] for specific tables/figures that must stay in place
+\usepackage{float}
+% ================================================================
+% TIKZ AND GRAPHICS
+% ================================================================
+\usepackage{tikz}
+
+% ================================================================
+% KOMA OPTIONS FOR CAPTIONS
+% ================================================================
+\KOMAoption{captions}{tableheading}
+
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+	\ifdefined\contentsname
+	\renewcommand*\contentsname{Table of contents}
+	\else
+	\newcommand\contentsname{Table of contents}
+	\fi
+	\ifdefined\listfigurename
+	\renewcommand*\listfigurename{List of Figures}
+	\else
+	\newcommand\listfigurename{List of Figures}
+	\fi
+	\ifdefined\listtablename
+	\renewcommand*\listtablename{List of Tables}
+	\else
+	\newcommand\listtablename{List of Tables}
+	\fi
+	\ifdefined\figurename
+	\renewcommand*\figurename{Figure}
+	\else
+	\newcommand\figurename{Figure}
+	\fi
+	\ifdefined\tablename
+	\renewcommand*\tablename{Table}
+	\else
+	\newcommand\tablename{Table}
+	\fi
+}
+
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+% ================================================================
+% CUSTOM MATH COMMANDS (Your personal shortcuts)
+% ================================================================
+\DeclareMathOperator*{\med}{med}
+\newcommand{\la}{\lambda}
+\newcommand{\La}{\Lambda}
+\newcommand{\al}{\alpha}
+\newcommand{\si}{\sigma}
+\newcommand{\Si}{\Sigma}
+\newcommand{\ga}{\gamma}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\be}{\beta}
+\newcommand{\te}{\theta}
+\newcommand{\de}{\delta}
+\newcommand{\De}{\Delta}
+\newcommand{\om}{\omega}
+\newcommand{\Om}{\Omega}
+\newcommand{\mbb}{\mathbb}
+\newcommand{\mbf}{\mathbf}
+\newcommand{\mal}{\mathcal}
+\newcommand{\mak}{\mathfrak}
+\newcommand{\ms}[1]{\mathsf{#1}}
+\newcommand{\bs}{\symbol{92}}
+
+% Common math sets
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\V}{\mathbb{V}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\fo}{\mathcal{O}}
+\newcommand{\T}{\mathcal{T}}
+
+% ================================================================
+% END OF PREAMBLE
+% ================================================================
+
+% ================================================================
+% DOCUMENT STRUCTURE GUIDE
+% ================================================================
+% 
+% Now use this hierarchy in your document:
+%
+% \chapter{Introduction}              <- Top level (centered, lines)
+%   \section{Background}              <- Level 1 (numbered 1, 2, 3...)
+%     \subsection{Context}            <- Level 2 (numbered 1.1, 1.2...)
+%       \subsubsection{Details}       <- Level 3 (numbered 1.1.1, 1.1.2...)
+%
+% \chapter{Literature Review}         <- Top level
+%   \section{Preeclampsia Overview}   <- Level 1
+%     \subsection{Clinical Aspects}   <- Level 2
+%
+% etc.
+%
+% ================================================================
+
+
+
+
+
+\begin{document}
+
+% 1. Switch to symmetric margins for cover page visual centering
+\newgeometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\begin{tikzpicture}[remember picture, overlay]
+	\node[anchor=center] at (current page.center) {%
+		\includegraphics[width=\paperwidth,height=\paperheight]{Bordure.pdf}
+	};
+\end{tikzpicture}
+
+\thispagestyle{empty}
+
+\begin{singlespacing} 
+
+% Header Section with Logos spanning full width
+\begin{center}
+	\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}m{0.15\textwidth}m{0.65\textwidth}m{0.15\textwidth}}
+		\centering \includegraphics[width=\linewidth]{logoUAC.png} & 
+		\centering \large\textbf{UNIVERSITY OF ABOMEY-CALAVI (UAC)} & 
+		\centering \includegraphics[width=\linewidth]{logoFSA.png}
+	\end{tabular*}
+	
+	*******\\
+
+	{\textbf{DOCTORAL SCHOOL OF AGRONOMIC AND WATER SCIENCE}} \\
+
+	*******\\
+	\vspace{0.1cm}
+	{\textbf{LABORATOIRE DE BIOMATHEMATIQUES ET D’ESTIMATIONS FORESTIERES}}\\
+	\vspace{0.1cm}
+	\includegraphics[width=0.18\textwidth]{logoLABEF.png}\\[0.2cm]
+	{\large\textbf{Master II - Biostatistics}}
+
+
+% Title Block
+
+	\rule{\textwidth}{1pt}\\[0.1cm]
+	{\Large\bfseries Statistical and Machine Learning models for predicting maternal complications in severe preeclampsia and eclampsia}\\[0.2cm]
+	\rule{\textwidth}{1pt}
+
+
+% \vspace{0.1cm}
+
+
+	{\small\textit{Thesis submitted to the Doctoral School of Agronomic and Water Sciences in partial fulfillment of the requirements for the award of Master of Science (MSc.) in Biostatistics }}
+
+	{\normalsize\textbf{\emph{Presented and defended on June, 13th 2026 by:}}}\\[0.15cm]
+	{\large\textbf{Joao BABADOUDOU}}   
+
+\end{center}
+
+
+% Supervisors Section (Balanced Two Columns)
+\noindent
+\begin{minipage}[t]{0.68\textwidth}
+	\raggedright
+	\textbf{\normalsize Supervisor:}\\[0.1cm]
+	\normalsize Prof. Dr. Ir. Romain Lucas GLELE KAKAÏ \\
+	{\small\textit{Full Professor (UAC)}}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.68\textwidth}
+	\raggedright
+	\textbf{\normalsize Co-supervisors:}\\[0.1cm]
+	\normalsize Dr. Nicodème ATCHADE \\ 
+	{\small\textit{Assistant Professor (UNSTIM)}}\\[0.2cm]
+	\normalsize Dr. Ganiou ATINDEHOU \\ 
+	{\small\textit{Assistant Professor (FAST/UAC)}}
+\end{minipage}
+
+
+
+% ================================================================
+% DEFENSE COMMITTEE / JURY MEMBERS TABLE 
+% (Fits either 8 normal rows or 4 tall rows comfortably)
+% ================================================================
+\noindent
+\begin{center}
+\textbf{Jury members}
+\small
+\renewcommand{\arraystretch}{1.19} % Adjust row height spacing if needed
+\begin{tabular}{@{} p{0.98\textwidth} p{0\textwidth} p{0.0\textwidth} @{}}
+
+{\small\textbf{Chairman:} Dr. Wilfried HOUEDANOU, \textit {Senior Lecturer, FAST (UAC)} } & & \\
+{\small\textbf{Reporter:} Dr. Ganiou ATINDEHOU, \textit {Assistant Professor, FAST (UAC) } }& & \\
+
+\textbf{Examiner 1:} Dr. Valère SALAKO, Senior Lecturer, FSA (UAC)   &  & \\
+\textbf{Examiner 2:} Dr. Emile AGBANGBA, Assistant Professor, EPAC (UAC) &  &  \\
+
+
+\end{tabular}
+\end{center}
+
+\vfill
+
+\vfill
+
+% Academic Year at bottom center
+\begin{center}
+	{\normalsize\bfseries Academic year: 2024-2025}
+\end{center}
+
+\end{singlespacing}
+
+\newpage
+% 2. Restore binding margins (1.5in left) for main document text
+\restoregeometry
+
+\end{document}
+
+
+
