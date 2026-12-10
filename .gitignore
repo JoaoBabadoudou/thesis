@@ -1,0 +1,40 @@
+# R & RStudio
+.Rproj.user
+*.Rproj.user
+.Rhistory
+*.Rhistory
+.RData
+*.RData
+.Ruserdata
+*.Ruserdata
+.httr-oauth
+
+# OS & Quarto
+.DS_Store
+.quarto
+
+# Raw / Patient Data (keep local only)
+data/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.nav
+*.snm
+*.out
+*.xdv
+*.abs
+*.spl
+nul
+
+# Archives & local scratch
+archive/
+fprotocole
