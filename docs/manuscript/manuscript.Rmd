@@ -1,0 +1,148 @@
+---
+title: Short Paper
+author:
+  - name: Joao BABADOUDOU
+    email: alice@example.com
+    affiliation: Some Institute of Technology
+    correspondingauthor: true
+    footnote: 1
+  - name: Bob Security
+    email: bob@example.com
+    affiliation: Another University
+  - name: Cat Memes
+    email: cat@example.com
+    affiliation: Another University
+    footnote: 2
+  - name: Derek Zoolander
+    email: derek@example.com
+    affiliation: Some Institute of Technology
+    footnote: 2
+address:
+  - code: Some Institute of Technology
+    organization: Big Wig University
+    addressline: 1 main street
+    city: Gotham
+    state: State
+    postcode: 123456
+    country: United States
+  - code: Another University
+    organization: Department
+    addressline: A street 29
+    postcode: 2054 NX
+    city: Manchester,
+    country: The Netherlands
+footnote:
+  - code: 1
+    text: "This is the first author footnote."
+  - code: 2
+    text: "Another author footnote."
+abstract: |
+  This is the abstract.
+
+  It consists of two paragraphs.
+keywords: 
+  - keyword1
+  - keyword2
+journal: "An awesome journal"
+date: "`r Sys.Date()`"
+linenumbers: false
+numbersections: true
+bibliography: references.bib
+biblio-style: elsarticle-num # author year style for natbib - use 'elsarticle-num' or 'elsarticle-num-names' for numbered scheme
+classoption: preprint, 12pt # remove authoryear is not using `elsarticle-harv`
+# Use a CSL with `citation_package = "default"`
+csl: apa.csl
+output: 
+  rticles::elsevier_article:
+    keep_tex: true
+    citation_package: default
+---
+
+Please make sure that your manuscript follows the guidelines in the 
+Guide for Authors of the relevant journal. It is not necessary to 
+typeset your manuscript in exactly the same way as an article, 
+unless you are submitting to a camera-ready copy (CRC) journal.
+
+For detailed instructions regarding the elsevier article class, see   <https://www.elsevier.com/authors/policies-and-guidelines/latex-instructions>
+
+
+# Introduction {#intro}
+
+Preeclampsia is a hypertensive disorder unique to pregnancy, responsible for approximately 14% of maternal deaths and 10-25% of perinatal deaths worldwide [@bokuda2023]. In Benin's Atlantique Department, from 2019 to 2022, severe preeclampsia and its complications accounted for 20.65% of maternal deaths [@y.s.vodouhe2025]. This complex condition, affecting multiple bodily systems, is diagnosed by the sudden onset of hypertension after 20 weeks of gestation, combined with at least one other related complication such as proteinuria, maternal organ dysfunction, or uteroplacental dysfunction [@dimitriadis2023]. It exclusively occurs when a placenta is present or was recently present and is classified as preterm (delivery before 37 weeks), term (delivery at or after 37 weeks), or postpartum preeclampsia [@dimitriadis2023]. Characterized by high blood pressure (≥140/90 mm Hg) and proteinuria (≥0.3 g/24 hours), preeclampsia can lead to severe complications, including organ damage, premature birth, and increased maternal and fetal mortality.
+
+This disorder remains one of the leading causes of maternal and perinatal morbidity and mortality, especially in low- and middle-income countries [@obstetricsandgynaecologystatespecialisthospitalgombe.2022], where timely diagnosis and effective treatment are often lacking. In Benin specifically, the maternal mortality ratio remains high at 397 deaths per 100,000 live births, with hypertensive disorders consistently ranking among the top three causes [@who2020mmr]. Given these high stakes, extensive research has been conducted globally, with studies examining risk factors across diverse populations [@wang2025; @han2024; @mulla2007], developing predictive models [@melesse2025; @okoror2018], and evaluating treatment effectiveness [@meugene2020]. These studies have primarily explored factors influencing the risk of complications for both early and late onset [@jhee2019a], the impact of treatments on pregnancy outcomes [@berhan2015], and the development of predictive models for complications. The majority of this research employs prospective, retrospective, and cohort study designs, utilizing models such as logistic regression [@veronique2022], fullPIERS and miniPIERS for predicting adverse maternal outcomes [@ukah2017], Support Vector Machines (SVM) [@zhang2025], and other machine learning approaches.
+
+Nevertheless, many predictors in these models rely on costly or inaccessible measurements (such as liver enzyme panels, or specialized biomarkers), hindering their implementation in resource-constrained environments and exacerbating disparities in mortality rates, which are up to 40 times higher in the least developed countries than in Europe [@tesfahun2023]. In such settings, women with severe preeclampsia or eclampsia frequently present at tertiary facilities in advanced stages, often requiring urgent delivery [@ngowa2015]. This delays risk stratification and strains providers' capacity to deliver targeted care. Moreover, severe class imbalance in maternal health datasets, where adverse outcomes typically occur in only 5-15% of severe preeclampsia cases, poses substantial challenges for traditional predictive modeling approaches [@ranjbar2024; @antwi2017]. This imbalance often results in models with high overall accuracy but poor sensitivity for detecting the minority class (adverse outcomes), which is particularly problematic in clinical settings where false negatives (missed high-risk cases) carry severe consequences.
+
+Recognizing these methodological and contextual challenges, this study adopts a comparative approach to develop context-adapted predictive models specifically designed for resource-limited referral hospitals. We systematically evaluate both traditional statistical approaches (logistic regression, ridge regression, Bayesian logistic regression, and LogitBoost) and modern machine learning methods (XGBoost, Gradient Boosting Machine, Random Forest, Support Vector Machine, and Artificial Neural Networks) using retrospective data from a tertiary hospital in Benin. Critically, we employ multiple synthetic data augmentation techniques, specifically Kernel Density Estimation (KDE) and Copula-based methods, to address the inherent class imbalance that hampers prediction of rare adverse outcomes.
+
+Our core research question is: Which modeling approach provides best predictive performance for maternal complications in severe preeclampsia and eclampsia? By answering this question using readily available clinical variables (vital signs, basic laboratory values, and demographic factors), we aim to facilitate earlier risk stratification in high-pressure emergency settings and provide evidence-based guidance for implementing predictive tools in resource-constrained West African healthcare contexts. This study focuses specifically on variables that can be obtained without advanced laboratory infrastructure, making our findings directly applicable to the majority of referral hospitals in sub-Saharan Africa.
+
+# Methodology {#methodology}
+
+## Sample size
+
+From June 2018 to April 2025, there were 2,498 cases of severe preeclampsia or eclampsia recorded in this hospital. The sample size was determined using the formula for estimating a single population proportion with finite population correction, leading us to a sample size of 334. However, for the development of a robust prediction model for delivery complications, a larger sample size was required. Following the recommendations for prediction model development [@peduzzi1996simulation; @vittinghoff2007relaxing], which suggest a minimum of 10 events per predictor variable (EPV), and accounting for potential missing data and the need for model validation, the final sample size was set at 748 cases.
+
+## Study variables
+
+The aim was to gather a wide range of variables generally available, that could potentially impact the outcomes of pregnancies affected by severe preeclampsia or eclampsia. The variables we focused on were grouped into four categories: DEMOGRAPHICS & PREGNANCY CHARACTERISTICS, CLINICAL MEASURES, INTERVENTIONS DURING ADMISSION, and PREGNANCY OUTCOMES. These categories were selected based on the framework outlined by [@zhang2025; @ukah2017; @paul2019; @kokori2024; @ormesher2023] , which emphasizes key factors that could influence maternal health in such conditions.
+
+
+
+
+Here are two sample references: @Feynman1963118 [@Dirac1953888].
+
+By default, natbib will be used with the `authoryear` style, set in `classoption` variable in YAML and with `elsearticle-harv.bst` which is among provided style by `elsarticle` documentclass. Other available style are `elsarticle-num.bst` and `elsarticle-num-names.bst` — the first one can be used for the numbered scheme, second one for numbered with new options of natbib.sty. 
+
+You can sets extra options with `natbiboptions` variable in YAML header. Example 
+```yaml
+natbiboptions: longnamesfirst,angle,semicolon
+```
+
+There are various more specific bibliography styles available at
+<https://support.stmdocs.in/wiki/index.php?title=Model-wise_bibliographic_style_files>. 
+To use one of these, add it in the header using, for example, `biblio-style: model1-num-names`.
+
+## Using CSL 
+
+If `citation_package` is set to `default` in `elsevier_article()`, then pandoc is used for citations instead of `natbib`. In this case, the `csl` option is used to format the references. Alternative `csl` files are available from <https://www.zotero.org/styles?q=elsevier>. These can be downloaded
+and stored locally, or the url can be used as in the example header.
+
+# Equations
+
+Here is an equation:
+$$ 
+  f_{X}(x) = \left(\frac{\alpha}{\beta}\right)
+  \left(\frac{x}{\beta}\right)^{\alpha-1}
+  e^{-\left(\frac{x}{\beta}\right)^{\alpha}}; 
+  \alpha,\beta,x > 0 .
+$$
+
+Here is another:
+\begin{align}
+  a^2+b^2=c^2.
+\end{align}
+
+Inline equations: $\sum_{i = 2}^\infty\{\alpha_i^\beta\}$
+
+# Figures and tables
+
+Figure \ref{fig2} is generated using an R chunk.
+
+```{r fig2, fig.width = 5, fig.height = 5, fig.align='center', out.width="50%", fig.cap = "\\label{fig2}A meaningless scatterplot.", echo = FALSE}
+plot(runif(25), runif(25))
+```
+
+# Tables coming from R
+
+Tables can also be generated using R chunks, as shown in Table \ref{tab1} for example.
+
+```{r tab1, echo = TRUE}
+knitr::kable(head(mtcars)[,1:4], 
+    caption = "\\label{tab1}Caption centered above table"
+)
+```
+
+# References {-}
+

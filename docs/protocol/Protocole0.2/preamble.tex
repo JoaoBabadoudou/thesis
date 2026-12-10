@@ -1,0 +1,27 @@
+\usepackage{amsmath}      % Core math environments (align, split, etc.)
+\usepackage{amssymb}      % Extended math symbols (ℝ, ∞, etc.)
+\usepackage{amsfonts}     % Additional fonts for math
+\usepackage{mathtools}    % Enhancements to amsmath
+\usepackage{bm}           % Bold math symbols
+
+
+\usepackage{setspace}
+\onehalfspacing
+
+
+
+\usepackage{fancyhdr} % For headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE]{\emph{\rightmark}}
+\fancyhead[LO]{\emph{\leftmark}}
+\fancyhead[LE,RO]{\thepage}
+\usepackage{hyperref} % Load hyperref last
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue
+}
+\setlength{\parindent}{15pt} % Paragraph indentation
+\numberwithin{equation}{section}

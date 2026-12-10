@@ -1,0 +1,1219 @@
+\documentclass[12.5pt]{beamer}
+
+%=============================================================================
+% CUSTOMIZATION SECTION - Change theme, colors, and style here
+%=============================================================================
+
+% THEME OPTIONS: Try these themes by uncommenting one
+\usetheme{Madrid}           % Current theme
+%\usetheme{Berlin}
+%\usetheme{Copenhagen}
+%\usetheme{Warsaw}
+%\usetheme{Singapore}
+%\usetheme{Boadilla}
+%\usetheme{AnnArbor}
+%\usepackage[compress]{natbib}
+\usepackage{natbib}
+% COLOR THEME OPTIONS: Try these color themes by uncommenting one
+\usecolortheme{default}     % Current color theme
+%\usecolortheme{dolphin}    % Blue-gray
+%\usecolortheme{beaver}     % Red
+%\usecolortheme{crane}      % Yellow-orange
+%\usecolortheme{seahorse}   % Purple-gray
+%\usecolortheme{whale}      % Blue
+%\usecolortheme{orchid}     % Pink-purple
+%\usecolortheme{rose}       % Light colors
+
+%Soft, professional pink - represents maternal health and femininity
+%Used in many maternal health campaigns
+
+%\definecolor{mycolor}{RGB}{200,50,100}     % Deep maternal pink
+%\definecolor{mycolor}{RGB}{219,48,105}     % Medical pink
+%\definecolor{mycolor}{RGB}{188,71,123}     % Rose pink
+
+% CUSTOM COLORS: Uncomment and modify to use custom colors
+% Define your custom colors here:
+%\definecolor{mycolor}{RGB}{0,102,204}
+%\definecolor{myred}{RGB}{204,0,0}
+%\definecolor{mygreen}{RGB}{0,153,76}
+
+
+%Modern medical color - represents healthcare, trust, and calmness
+%Very professional and gender-neutral
+
+%\definecolor{mycolor}{RGB}{0,150,136}      % Medical teal
+\definecolor{mycolor}{RGB}{0,128,128}      % Classic teal
+%\definecolor{mycolor}{RGB}{32,178,170}     % Light sea green
+
+%\definecolor{mycolor}{RGB}{248,248,248}
+
+
+% Apply custom colors to specific elements:
+\setbeamercolor{structure}{fg=mycolor}           % Main color
+\setbeamercolor{frametitle}{bg=mycolor,fg=white} % Frame title
+\setbeamercolor{title}{bg=mycolor,fg=white}      % Title slide
+\setbeamercolor{block title}{bg=mycolor,fg=white}
+\setbeamercolor{block body}{bg=mycolor!10}
+
+%=============================================================================
+% END CUSTOMIZATION SECTION
+%=============================================================================
+
+% Remove author name from footer
+\setbeamertemplate{footline}
+{
+	\leavevmode%
+	\hbox{%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+			% Empty - removes author name
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+			%	\usebeamerfont{title in head/foot}\insertshorttitle
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+			\usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+			\insertframenumber{} / \inserttotalframenumber\hspace*{2ex} 
+	\end{beamercolorbox}}%
+	\vskip0pt%
+	
+}
+
+\setbeamertemplate{caption}[numbered]
+
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{pgfgantt}
+\usepackage{longtable}
+\usepackage{amsfonts}
+\usepackage{tabularx}
+\bibliographystyle{apalike}  % or plain, unsrt, etc.
+
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	citecolor=blue,
+	linkcolor=black,
+	urlcolor=black
+}
+\setcounter{tocdepth}{1}
+
+% Define a new theorem environment called "Remark"
+\newtheorem{Remark}{Remark}[section]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{iftex}
+
+
+\usepackage{lmodern}
+\ifPDFTeX\else
+% xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+
+\IfFileExists{microtype.sty}{% use microtype if available
+	\usepackage[]{microtype}
+	\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+	\IfFileExists{parskip.sty}{%
+		\usepackage{parskip}
+	}{% else
+		\setlength{\parindent}{0pt}
+		\setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+	\KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\newif\ifbibliography
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+	\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\ifLuaTeX
+\usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
+
+\title{\footnotesize\textbf{Statistical and Machine Learning models for predicting maternal complications in severe preeclampsia and eclampsia}}
+\author{\footnotesize
+	\begin{tabular}{c}
+		\textbf{Presented by:} Joao BABADOUDOU\\
+		[0.2cm]
+		\textbf{Co-supervisors:} Dr. Nicodème ATCHADE \& Dr. Ganiou ATINDEHOU  \\
+		\textbf{Supervisor:} Prof. Dr. Ir. Romain Lucas GLELE KAKAÏ
+	\end{tabular}
+}
+\institute{ \textbf{
+		\scriptsize
+		Laboratoire de Biomathématiques et d'Estimations Forestières\\
+		Faculté des Sciences Agronomiques (FSA)\\
+		Université d'Abomey-Calavi (UAC)
+	} 
+}
+\date{\small June 13, 2026} 
+\setbeamercovered{transparent} 
+\setbeamertemplate{navigation symbols}{}
+\begin{document}
+	
+	% ==================== SLIDE 1 ====================
+	\begin{frame}[plain]
+		\begin{figure}
+			\centering
+			\includegraphics[width=1.5cm]{uac}\hspace{2cm}
+			\includegraphics[width=1.5cm]{logo2}\hspace{2cm}
+			\includegraphics[width=1.5cm]{labef2}
+		\end{figure}
+		\vspace{-0.5cm}
+		\titlepage
+	\end{frame}
+	% ==================== SLIDE 2 ====================
+	\begin{frame}{Table of Contents}
+		\small
+
+		\tableofcontents
+	\end{frame}
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\section{Context \& objectives}
+	% ==================== SLIDE 3 ====================
+	\begin{frame}{Context}
+		
+		\begin{block}{Global burden of preeclampsia}
+			\begin{itemize}
+				\item \small Hypertensive disorder unique to pregnancy  (blood pressure ≥140/90 mm Hg + proteinuria) \citep{who2025}
+		    	\item \small Responsible for approximately \textbf{14\% of maternal deaths} worldwide 
+			    \item \small Accounts for \textbf{10-25\% of perinatal deaths} globally \citep{bokuda2023}
+				
+			\end{itemize}
+		\end{block}
+		
+		\vspace{0.02cm}
+		
+		\begin{block}{Situation in Benin}
+			\begin{itemize}
+				\item \small \textbf{20.65\%} of maternal deaths in Atlantique Department (2019-2022) \citep{y.s.vodouhe2025} 
+				\item \small Women often present in advanced stages at tertiary facilities
+			%	\item Limited access to timely diagnosis and effective treatment
+			\end{itemize}
+		\end{block}
+		
+		\vspace{0.02cm}
+		
+		\begin{block}{The challenge}
+			\small Mortality rates in least developed countries are \textbf{up to 40 times higher} than in Europe \citep{tesfahun2023}
+		\end{block}
+		
+	\end{frame}
+	
+	% ==================== SLIDE 4 ====================
+	
+	\begin{frame}{Gap in current approaches}
+		
+		\begin{columns}[T]
+			
+			\column{0.5\textwidth}
+			\textbf{Existing research:}
+			\begin{itemize}
+				\item Extensive global studies on preeclampsia \citep{jhee2019,han2024}
+				\item Models like fullPIERS, miniPIERS
+				\item Machine learning approaches (SVM, etc.)
+			\end{itemize}
+			
+			\vspace{0.3cm}
+			
+			\textbf{Limitations:}
+			\begin{itemize}
+				\item Rely on costly or inaccessible measurements
+				\item Not adapted to resource-constrained settings
+			
+			\end{itemize}
+			
+			\column{0.5\textwidth}
+			\begin{block}{Our approach}
+				Develop a  context-adapted predictive model using:
+				\begin{itemize}
+					\item Routinely available clinical variables
+					%\item Data from emergency admission
+					\item Machine learning techniques and data augmentation methods
+					\item Local hospital data (Abomey-Calavi)
+				\end{itemize}
+			\end{block}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	% ==================== SLIDE 5 ====================
+	
+	\begin{frame}{Research Question}
+		
+		\begin{center}
+			\centering
+			\begin{beamercolorbox}[wd=0.9\textwidth,rounded=true,shadow=true]{title}
+				
+			\centering	\textbf{Do machine learning models provide better predictive performance than traditional statistical models for maternal complications in women with severe preeclampsia and eclampsia?}
+			
+			\end{beamercolorbox}
+		\end{center}
+		
+		\vspace{0.3cm}
+		
+		\begin{block}{Expected impact}
+			\begin{itemize}
+				\item Contribution to predictive research in medicine
+				\item Improved care delivery in resource-limited settings
+				\item Reduction in maternal and perinatal mortality
+				
+			\end{itemize}
+		\end{block}
+		
+	\end{frame}
+	
+	% ==================== SLIDE 6 ====================
+	
+	\begin{frame}{Objectives}
+		
+		\begin{block}{Principal objective}
+		Compare the predictive performance of statistical models and machine learning models in predicting maternal complications associated with severe preeclampsia and eclampsia.
+		\end{block}
+		
+		\vspace{0.3cm}
+		
+		\begin{block}{Specific objectives}
+			\begin{enumerate}
+
+				
+				\item estimate 10 predictive models accross 5 data set variants
+				\item quantify model performance using AUC, sensitivity, specificity, F1-score, and calibration
+				
+				\item test whether augmentation changes sensitivity significantly
+			\end{enumerate}
+		\end{block}
+		
+	\end{frame}
+	
+	% ==================== SLIDE 7 ====================
+	
+\begin{frame}{Research Hypotheses}
+	
+	\begin{block}{Hypothesis 1}<1->
+		Machine learning models achieve significantly higher F1-scores than traditional statistical models in predicting maternal complications.
+	\end{block}
+	
+	\vspace{0.1cm}
+	
+	\begin{block}{Hypothesis 2}<2->
+		Both statistical models and machine learning models achieve acceptable discriminatory performance, with an AUC $\geq$ 0.70.
+	\end{block}
+	
+	\vspace{0.1cm}
+	
+	\begin{block}{Hypothesis 3}<3->
+		Synthetic data augmentation using Kernel Density Estimation (KDE) or copula-based methods significantly improves predictive performance for the minority class (adverse maternal outcomes).
+	\end{block}
+	
+\end{frame}
+	
+	% ==================== SLIDE 8 ====================
+	\section{Methodology}
+	\begin{frame}{Study design}
+		
+		\begin{columns}[T]
+			
+			\column{0.46\textwidth}
+			\begin{block}{Study type}
+				Retrospective cohort study(June 2018 - April 2025) 
+			\end{block}
+			
+			\vspace{0.05cm}
+			
+			\begin{block}{Study site}
+				Abomey-Calavi Reference hospital, Benin, collected from  May to June 2025
+			\end{block}
+			
+			\column{0.46\textwidth}
+			\begin{block}{Population}
+				\begin{itemize}
+					\item \textbf{Total cases:} 2,318 
+					\item \textbf{Required sample:} 334 cases,\textbf{ Achieved:} 748 cases
+					\item \textbf{Confidence level:} 95\%, $Z=1.96$ 
+					\item \textbf{Margin of error:} d= 5\%
+					\item $n_0 = \frac{Z^2 \times p \times (1-p)}{d^2}$
+				\end{itemize}
+			\end{block}
+			
+		\end{columns}
+		
+		\vspace{0.1cm}
+		
+		\begin{block}{Inclusion criteria}
+			 Women admitted with diagnosis of severe preeclampsia or eclampsia
+		\end{block}
+		
+	\end{frame}
+	
+	% ==================== SLIDE 9 ====================
+	\begin{frame}{Study variables}
+		
+		\small
+		\begin{table}
+			\centering
+			\begin{tabular}{@{}ll@{}}
+				\toprule
+				\textbf{Category} & \textbf{Variables} \\
+				\midrule
+				\textbf{Demographics \&} & Age, Multiple pregnancy, Parity, \\
+				\textbf{Pregnancy characteristics} & Gestational age, Referral status \\
+				\midrule
+				\textbf{Clinical measures} & Blood group, Rhesus factor, \\
+				& Systolic BP, Diastolic BP, \\
+				& Temperature, Pulse, Platelet count \\
+				\midrule
+				\textbf{Interventions} & MgSO$_4$, Nicardipine (Loxen), \\
+				\textbf{during admission} & Aldomet, Cesarean section \\
+				\midrule
+				\textbf{Pregnancy outcomes} & Number of children, Infant death, \\
+				& \textbf{Maternal death, Maternal complications} \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+
+		
+	\end{frame}
+	
+	% ==================== SLIDE 10 ====================
+	
+	
+	\begin{frame}{Data augmentation strategy}
+		
+%		\begin{block}{Outcomes}
+%	\begin{itemize}
+%		\item \textbf{No complications:} 506 (64.9\%)
+%		\item \textbf{Complications:} 274 (35.1\%)
+%	\end{itemize}
+%\end{block}
+		
+		\begin{block}{Synthetic data generation}
+
+					\textbf{Kernel density estimation}
+					\begin{itemize}
+						\item Learns variable distributions
+						\item Fast, univariate approach
+					\end{itemize}
+
+					\textbf{Gaussian copula}
+					\begin{itemize}
+						\item Preserves correlations
+						\item Realistic multivariate samples
+					\end{itemize}
+			
+		\end{block}
+		
+		\pause
+		
+		\begin{center}
+			\textbf{Augmentation:} 100\% and 200\% of original training data
+		\end{center}
+		
+	\end{frame}
+	
+%	% ==================== SLIDE 12 ====================
+%	\begin{frame}{Dataset configurations}
+%		
+%		\begin{center}
+%			\begin{tikzpicture}[scale=0.85]
+%				% Initial
+%				\node[draw, rectangle, rounded corners, fill=gray!30, text width=2.5cm, align=center] at (0,2.5) {
+%					\textbf{Initial}\\
+%					n = 598
+%				};
+%				
+%				% KDE
+%				\node[draw, rectangle, rounded corners, fill=blue!20, text width=2.5cm, align=center] at (-3,0) {
+%					\textbf{KDE 100\%}\\
+%					n = 1,196
+%				};
+%				
+%				\node[draw, rectangle, rounded corners, fill=blue!30, text width=2.5cm, align=center] at (-3,-2) {
+%					\textbf{KDE 200\%}\\
+%					n = 1,794
+%				};
+%				
+%				% Copula
+%				\node[draw, rectangle, rounded corners, fill=orange!20, text width=2.5cm, align=center] at (3,0) {
+%					\textbf{Copula 100\%}\\
+%					n = 1,196
+%				};
+%				
+%				\node[draw, rectangle, rounded corners, fill=orange!30, text width=2.5cm, align=center] at (3,-2) {
+%					\textbf{Copula 200\%}\\
+%					n = 1,794
+%				};
+%				
+%				% Arrows
+%				\draw[->, thick] (0,2) -- (-3,0.5);
+%				\draw[->, thick] (0,2) -- (3,0.5);
+%				\draw[->, thick] (-3,-0.5) -- (-3,-1.5);
+%				\draw[->, thick] (3,-0.5) -- (3,-1.5);
+%			\end{tikzpicture}
+%		\end{center}
+%		
+%		\vspace{0.3cm}
+%		
+%		
+%		
+%	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	% ==================== SLIDE 11 ====================
+		
+%		\begin{frame}{Modeling approach}
+%			
+%			\begin{center}
+%				\Large \textbf{Comparative evaluation framework}
+%			\end{center}
+%			
+%			\vspace{0.5cm}
+%			
+%			\begin{columns}[T]
+%				\begin{column}{0.48\textwidth}
+%					\begin{block}{Statistical Models (4)}
+%						\begin{itemize}
+%							\item Logistic Rregression
+%							\item Ridge regression
+%							\item Bayesian logistic regression
+%							\item LogitBoost
+%						\end{itemize}
+%					\end{block}
+%				\end{column}
+%				
+%				\pause
+%				
+%				\begin{column}{0.48\textwidth}
+%					\begin{block}{Machine learning (6)}
+%						\begin{itemize}
+%							\item XGBoost
+%							\item Gradient boosting machine
+%							\item Random forest
+%							\item SVM (Radial \& polynomial)
+%							\item Artificial neural network
+%						\end{itemize}
+%					\end{block}
+%				\end{column}
+%			\end{columns}
+%			
+%			\vspace{0.5cm}
+%			
+%			\pause
+%			
+%			\begin{center}
+%				\colorbox{yellow!30}{\textbf{10 models * 5 datasets = 50 configurations}}
+%			\end{center}
+%			
+%		\end{frame}
+
+
+
+% ==================== SLIDE 11A: Standard Logistic Regression (Detailed) ====================
+
+\begin{frame}{Statistical Models: Standard Logistic Regression}
+	\small
+	\textbf{Foundation Model} 
+	
+		Binary outcome: $\mathbf{y} = (y_1, \ldots, y_N)^\top$, where $y_i \in \{0, 1\}$  ( \textcolor{blue}{Hosmer et al, 2013})
+
+	
+	\textbf{Model specification:}
+	\begin{equation}
+		\Pr(y_i = 1 \mid \mathbf{x}_i) = p_i = \frac{1}{1 + \exp(-\mathbf{x}_i^\top \boldsymbol{\beta})}
+	\end{equation}
+	
+	where
+	
+	\begin{itemize}
+		\item  $\mathbf{x}_i^\top \boldsymbol{\beta} = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}$
+		\item $\mathbf{X} = [\mathbf{x}_1, \ldots, \mathbf{x}_N]^\top \in \mathbb{R}^{N \times (p+1)}$: design matrix
+		\item $\boldsymbol{\beta} = (\beta_0, \beta_1, \ldots, \beta_p)^\top$: coefficient vector; $p$: number of predictors
+	
+	\end{itemize}
+	
+
+	
+	\textbf{Log-likelihood (maximized):}
+	\begin{equation}
+		\ell(\boldsymbol{\beta}) = \sum_{i=1}^{N} \left[ y_i \log(p_i) + (1-y_i) \log(1-p_i) \right] = \mathbf{y}^\top \mathbf{X}\boldsymbol{\beta} - \mathbf{1}^\top \log(\mathbf{1} + \exp(\mathbf{X}\boldsymbol{\beta}))
+	\end{equation}
+	
+\end{frame}
+
+% ==================== SLIDE 11B: Ridge Regression ====================
+
+\begin{frame}{Statistical Models: Ridge Regression}
+	
+
+		
+			\begin{block}{L2 Penalized Logistic Regression} 
+			
+			
+			\small
+			
+			
+			Extends standard logistic regression with shrinkage penalty (\textcolor{blue}{Hoerl and Kennard, 1970; Friedman et al, 2010})
+			
+			
+			\begin{equation}
+				\hat{\mathbf{\beta}}_{\text{ridge}} = \underset{\mathbf{\beta}}{\arg\max} \left\{ \ell(\mathbf{\beta}) - \lambda \sum_{j=1}^{p} \beta_j^2 \right\}
+			\end{equation}
+			
+			
+			\begin{itemize}
+				\item $\lambda \geq 0$: regularization parameter (controls shrinkage intensity)
+				\item $\lambda \sum_{j=1}^{p} \beta_j^2 $: L2 penalty (squared norm)
+				
+				\item $\lambda = 0$: reduces to standard logistic regression
+				\item $\lambda \to \infty$: $\boldsymbol{\beta} \to \mathbf{0}$ (all coefficients shrink to zero)
+				
+			\end{itemize}
+			
+			
+			
+		\end{block}
+		
+\end{frame}
+
+% ==================== SLIDE 11C: Bayesian Logistic Regression ====================
+
+\begin{frame}{Statistical Models: Bayesian Logistic Regression}
+	
+	\begin{block}{Probabilistic Framework }
+		Incorporates prior distributions on coefficient vector $\boldsymbol{\beta}$  (\textcolor{blue}{Gelman et al, 2008})
+
+	
+	
+	\textbf{Prior specification:}
+	\begin{equation}
+		\beta_j \sim \text{Cauchy}(0, 2.5), \quad j = 0, 1, \ldots, p
+	\end{equation}
+	
+
+	\begin{itemize}
+		\item Cauchy$(0, 2.5)$: weakly informative prior (location = 0, scale = 2.5)
+		\item $p(\boldsymbol{\beta})$: prior distribution
+		\item $p(\boldsymbol{\beta} \mid \mathcal{D})$: posterior distribution given data $\mathcal{D}$
+	\end{itemize}
+	
+
+	
+	\textbf{Posterior and prediction:}
+	\begin{equation}
+		p(\boldsymbol{\beta} \mid \mathcal{D}) \propto \mathcal{L}(\boldsymbol{\beta} \mid \mathcal{D}) \cdot p(\boldsymbol{\beta})
+	\end{equation}
+
+	
+	\small
+	\textbf{Inference:} Laplace approximation; provides automatic regularization
+		\end{block}
+\end{frame}
+
+% ==================== SLIDE 11D: LogitBoost & Machine Learning Models ====================
+
+\begin{frame}{Statistical Models: LogitBoost \& ML Overview}
+		\small
+	\begin{block}{ LogitBoost }
+		Adaptive stagewise additive modeling for logistic regression (\textcolor{blue}{Friedman et al., 2000}) 
+
+	
+	
+	\textbf{Additive model:}
+	\begin{equation}
+		F(\mathbf{X}) = \sum_{m=1}^{M} f_m(\mathbf{X}), \quad \text{where } f_m: \mathbb{R}^{p+1} \to \mathbb{R}
+	\end{equation}
+	
+
+	\begin{itemize}
+		\item $M$: number of boosting iterations
+		\item $f_m(\cdot)$: $m$-th weak learner (regression tree)
+		\item Weight vector $\mathbf{w} = (w_1, \ldots, w_N)^\top$ updated as: $w_i^{(m+1)} = w_i^{(m)} \exp(-y_i F(\mathbf{x}_i))$
+	\end{itemize}
+		\end{block}
+	\small
+
+	
+	
+	\begin{block}{Machine Learning Models (6)}
+		\textbf{Ensemble:} GBM, XGBoost, Random Forest, Artificial Neural Network \\
+		\textbf{Kernel:} SVM-Radial, SVM-Polynomial
+	\end{block}
+
+	
+\end{frame}
+
+
+
+	% ==================== SLIDE 13 ====================
+%	\begin{frame}{Model Training Process}
+%		
+%		\begin{center}
+%			\begin{tikzpicture}[node distance=1.3cm, scale=0.9, transform shape]
+%				\node[draw, rectangle, rounded corners, fill=blue!20, text width=3.5cm, align=center] (data) {
+%					\textbf{Data Split}\\
+%					Train: 80\% (598)\\
+%					Test: 20\% (150)
+%				};
+%				
+%				\node[draw, rectangle, rounded corners, fill=green!20, text width=3.5cm, align=center, below of=data] (aug) {
+%					\textbf{Augmentation}\\
+%					Training set only\\
+%					(prevents leakage)
+%				};
+%				
+%				\node[draw, rectangle, rounded corners, fill=orange!20, text width=3.5cm, align=center, below of=aug] (tune) {
+%					\textbf{Hyperparameter Tuning}\\
+%					10-fold cross-validation\\
+%					Optimize AUC
+%				};
+%				
+%				\node[draw, rectangle, rounded corners, fill=red!20, text width=3.5cm, align=center, below of=tune] (eval) {
+%					\textbf{Evaluation}\\
+%					Fixed test set (150)\\
+%					Fair comparison
+%				};
+%				
+%				\draw[->, thick] (data) -- (aug);
+%				\draw[->, thick] (aug) -- (tune);
+%				\draw[->, thick] (tune) -- (eval);
+%			\end{tikzpicture}
+%		\end{center}
+%		
+%	\end{frame}
+	
+	% ==================== SLIDE 14 ====================
+	
+	\begin{frame}{Evaluation metrics}
+		
+		\begin{block}{Primary metrics}
+			\begin{description}
+				\item[AUC] Overall discrimination ability 
+				\item[Accuracy] Proportion of correct predictions
+				\item[F1-Score] Balance between precision and recall
+			\end{description}
+			
+			\vspace{0.2cm}
+			
+			\begin{center}
+				\colorbox{blue!10}{$\text{Composite Index} = 0.40 \times \text{AUC} + 0.30 \times \text{Accuracy} + 0.30 \times \text{F1}$}
+			\end{center}
+		\end{block}
+		
+		
+		
+		\begin{block}{Secondary metrics}
+			Sensitivity, Specificity, PPV, NPV
+		\end{block}
+		
+		
+		
+		\begin{block}{Statistical comparison}
+			\textbf{Paired boostrap comparaison test:} ML vs Statistical models ($\alpha = 0.05$)
+		\end{block}
+		
+	\end{frame}
+	
+
+	% ==================== SLIDE 15 ====================
+	\section{Results}
+\begin{frame}{Keys results }
+	
+	\begin{center}
+		\Large \textbf{Three main findings}
+	\end{center}
+	
+	\vspace{0.5cm}
+	
+	\begin{enumerate}%[<+->]
+\item \textbf{Comparable performance:} ML models achieved higher F1-scores, while statistical models achieved higher AUC.
+
+\vspace{0.3cm}
+
+\item \textbf{Modest performance:} Best model (GBM-KDE) achieved AUC = 0.663, below the 0.70 threshold.
+
+\vspace{0.3cm}
+
+\item \textbf{Limited augmentation benefit:} Copula and KDE methods did not significantly improve model performance.
+	\end{enumerate}
+	
+
+	
+\end{frame}
+	
+	% ==================== SLIDE 16 ====================
+	
+
+	% ==================== SLIDE 17 ====================
+	\subsection{Descriptive statistics}
+% Option 1: Descriptive Statistics - Table Format
+
+% Descriptive Statistics Slide - Condensed Version (Key Variables Only)
+
+\begin{frame}{Descriptive statistics}
+	
+	\begin{table}
+		\centering
+		\caption{Baseline characteristics by maternal complications status (N=780)}
+		\label{tab:baseline_condensed}
+		\tiny
+		
+		\begin{tabular}{lcccc}
+			\toprule
+			\textbf{Variable} & \textbf{Overall} & \textbf{No} & \textbf{Yes} & \textbf{p-value} \\
+			& (N=780) & (n=506) & (n=274) & \\
+			\midrule
+			\multicolumn{5}{l}{\textbf{Demographics \& Pregnancy}} \\
+			Age <25 years, n (\%) & 352 (45\%) & 219 (43\%) & 133 (49\%) & 0.4 \\
+			Parity $\geq$ 1, n (\%) & 344 (44\%) & 231 (46\%) & 113 (41\%) & 0.2 \\
+			Gestational age (days), M (SD) & 268 (14) & 267 (14) & 268 (14) & 0.7 \\
+			Multiple pregnancy, n (\%) & 412 (53\%) & 271 (54\%) & 141 (51\%) & 0.6 \\
+			\midrule
+			\multicolumn{5}{l}{\textbf{Clinical Measures (Mean $\pm$ SD)}} \\
+			Systolic BP (mmHg) & 170 (25) & 168 (24) & 172 (25) & 0.015* \\
+			Diastolic BP (mmHg) & 110 (15) & 108 (15) & 112 (16) & <0.001*** \\
+			Pulse rate (bpm) & 93 (13) & 92 (12) & 94 (13) & 0.005** \\
+			Temperature ($^\circ$C) & 36.89 (0.39) & 36.86 (0.39) & 36.93 (0.39) & 0.018* \\
+			Rhesus negative, n (\%) & 47 (6.0\%) & 24 (4.7\%) & 23 (8.4\%) & 0.041* \\
+			\midrule
+			\multicolumn{5}{l}{\textbf{Interventions}} \\
+			LOXEN treatment, n (\%) & 718 (92\%) & 456 (90\%) & 262 (96\%) & 0.007** \\
+			Cesarean section, n (\%) & 602 (77\%) & 392 (77\%) & 210 (77\%) & 0.8 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\vspace{0.2cm}
+	\scriptsize
+	\textbf{Significance:} *p<0.05; **p<0.01; ***p<0.001 | \textbf{Six variables} significantly associated with complications
+	
+\end{frame}
+	
+	% ==================== SLIDE 18 ====================
+	
+%\begin{frame}{Descriptive statistics}
+%	
+%\begin{figure}[H]
+%	\centering
+%	\includegraphics[width=\textwidth]{des-fig1.png}
+%	\caption{Outcome distribution and complication types}
+%
+%\end{figure}
+%	
+%\end{frame}	
+	
+	% ==================== SLIDE 18 ====================	
+		\subsection{Statistical models}
+
+
+	
+	\begin{frame}{Statistical models: performance}
+		
+		\begin{table}
+			\centering
+			\small
+			\caption{Performance metrics for statistical models}
+			\label{tab:stat_performance}
+			\begin{tabular}{lccc}
+				\toprule
+				\textbf{Model} & \textbf{AUC} & \textbf{Accuracy} & \textbf{F1-Score} \\
+				\midrule
+				Ridge Regression & \textbf{0.634} & \textbf{0.662} & 0.220 \\
+				Logistic Regression & 0.622 & 0.660 & 0.230 \\
+				Bayesian LR & 0.622 & 0.662 & 0.231 \\
+				LogitBoost & 0.524 & 0.566 & \textbf{0.263} \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+		\vspace{0.3cm}
+		
+		
+		
+		\begin{block}{Key observations}
+			\begin{itemize}
+				\item Ridge Regression: Best AUC (0.634) and accuracy (0.662)
+				\item LogitBoost: Variable performance (highest F1 but lowest AUC)
+			\end{itemize}
+		\end{block}
+	
+		
+
+		
+	\end{frame}
+	% ==================== SLIDE 19 ====================
+	
+	\subsection{Machine learning models}
+%\begin{frame}{Machine learning models}
+%	
+%	\centering
+%	\includegraphics[width=\textwidth, height=0.9\textheight, keepaspectratio]{ml-fig.png}
+%	
+%\end{frame}
+	
+\begin{frame}{Machine learning models}
+	
+	\begin{table}
+		\centering
+		\small
+		\caption{Performance metrics for ML models}
+		\label{tab:ML_performance}
+		\begin{tabular}{lccc}
+			\toprule
+			\textbf{Model} & \textbf{AUC} & \textbf{Accuracy} & \textbf{F1-Score} \\
+			\midrule
+			GBM & \textbf{0.636} & 0.654 & \textbf{0.390} \\
+			XGBoost & 0.626 & 0.658 & 0.388 \\
+			SVM (Polynomial) & 0.623 & \textbf{0.681} & 0.183 \\
+			Random Forest & 0.565 & 0.655 & 0.349 \\
+			SVM (Radial) & 0.552 & 0.642 & 0.047 \\
+			Neural Network & 0.461 & 0.644 & NaN \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\vspace{0.3cm}
+	
+
+	
+	\begin{block}{Key observations}
+		\begin{itemize}
+			\item \textbf{GBM \& XGBoost:} Best overall balance (high AUC + F1)
+			\item \textbf{SVM Polynomial:} Highest accuracy but poor F1
+
+		\end{itemize}
+	\end{block}
+\small	GBM and XGBoost achieved best balance between discrimination 
+	and sensitivity for detecting complications
+\end{frame}
+	
+	% ==================== SLIDE 20 ====================
+	\subsection{Comparative analysis}
+	\begin{frame}{Models metrics distribution }
+		
+			\begin{columns}[T]
+			\begin{column}{0.47\textwidth}
+				
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{rad-fig.png}
+	\caption{Radial plot of metrics distribution}
+	\label{fig:rad-plot}
+\end{figure}
+
+			\end{column}
+			
+			\pause
+			
+			\begin{column}{0.55\textwidth}
+			
+
+\begin{table}
+	
+	\caption{\label{tbl-test}Paired bootstrap comparison of predictive
+		performance}
+	
+	\centering{
+		\small
+		\centering
+		\begin{tabular}{lcl}
+			\toprule
+			Metric & p-value & Interpretation\\
+			\midrule
+			AUC & $<0.001$ &  Significant diff\\
+			Accuracy & $0.115$ & No significant diff.\\
+			F1-Score & $0.033$ & Significant diff.\\
+			\bottomrule
+		\end{tabular}
+		
+	}
+	
+\end{table}%
+
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+		% ==================== SLIDE 20 ====================
+	
+	\begin{frame}{Data augmentation impact and Best overall models }
+		
+%		% Top row - Image
+%		\begin{figure}
+%			\centering
+%			\includegraphics[width=1\textwidth, height=0.40\textheight, keepaspectratio]{aug-fig.png}
+%			
+%			\caption{\label{fig-augmentation}Sensitivity and AUC by augmentation
+%				method}
+%			
+%		\end{figure}
+%		
+%		\vspace{0.05cm}
+		
+		% Bottom row - Table
+\begin{table} [h]
+	\centering
+	\caption{ Augmentation of the sensitivity }
+	\label{tbl-senAugmen}
+	
+
+
+	\centering
+	
+	\begin{tabular}{lcc}
+		\toprule
+		Comparison & P-value & Conclusion \\
+		\midrule
+		KDE vs Initial & $0.772$ & Not significant \\
+		Copula vs Initial & $0.526$ & Not significant \\
+		\bottomrule
+	\end{tabular}
+
+\end{table}
+		
+		
+		
+\begin{table}
+	\centering
+	\caption{Sensitivity analysis}
+	\label{tbl-sensi}
+	
+	\footnotesize
+	\begin{tabularx}{\textwidth}{Xcccc}
+		\toprule
+		Weighting Scheme & Weights & Best Model & Best Dataset & Index \\
+		\midrule
+		\textbf{Proposed} & \textbf{(40, 30, 30)} & \textbf{gbm} & \textbf{KDE\_100} & \textbf{0.9084} \\
+		Equal & (33, 33, 33) & gbm & KDE\_100 & 0.9077 \\
+		AUC-Heavy & (50, 25, 25) & gbm & KDE\_200 & 0.9226 \\
+		F1-Heavy & (30, 30, 40) & xgb & Copula\_100 & 0.9067 \\
+		Accuracy-Heavy & (30, 40, 30) & gbm & KDE\_100 & 0.9111 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+	\end{frame}
+		% ==================== SLIDE 20 ====================
+%
+%	\begin{frame}{Best overall models }
+%		
+%
+%		
+%	\end{frame}
+		% ==================== SLIDE 20 ====================
+
+	\begin{frame}{Best models}
+		
+	
+
+	\begin{figure}
+		\centering
+		\includegraphics[width=\textwidth, height=0.75\textheight, keepaspectratio]{var-fig.png}
+		\caption{Variable importance (Bayesian LR) and significant predictors(GBM)}
+		\label{fig-importance}
+	\end{figure}
+
+		
+	\end{frame}
+
+%\begin{frame}{Model calibration assessment}
+%	\begin{columns}[c]
+%		% Left column - Figure
+%		\begin{column}{0.5\textwidth}<-1>
+%			\begin{figure}
+%					\centering
+%			\includegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{calib-fig.png}
+%			\caption{Calibration plot}
+%			\label{fig:calib_plot}
+%			\end{figure}
+%	
+%		\end{column}
+%		
+%		% Right column - Table
+%		\begin{column}{0.55\textwidth}
+%			\centering
+%			\begin{table}
+%			\vspace{0.3cm}
+%			
+%			\footnotesize
+%	
+%				\caption{\label{tbl-calib}Hosmer-Lemeshow Test}
+%			\begin{tabular}{p{3cm}cc}
+%				\hline
+%				\textbf{Model} & \textbf{Chi-sq} & \textbf{p-value} \\
+%				\hline
+%				GBM (KDE 100\%) & 8.94 & 0.348 \\
+%				Bayesian LR (KDE 200\%) & 17.07 & 0.029 \\
+%				\hline
+%			\end{tabular}
+%			\end{table}
+%			\vspace{0.5cm}
+%			
+%			\scriptsize
+%			\textit{Good calibration: p > 0.05}
+%			
+%		\end{column}
+%	\end{columns}
+%\end{frame}
+
+%\begin{frame}{Recommendations and future directions}
+%	
+%	\begin{itemize}
+%		\item External validation at multiple Benin hospitals and recalibration before clinical implementation to ensure generalizability
+%
+%		
+%		\item Model enhancement by incorporating additional predictors (laboratory values, proteinuria) to improve predictive performance beyond current AUC of 0.66
+%		
+%		\item Methodological extension to other maternal complications and comparison with international prediction models (fullPIERS, miniPIERS)
+%		
+%	\end{itemize}
+%	
+%\end{frame}
+
+	\section{Conclusion}
+\begin{frame}{Conclusion}
+	
+	
+
+	\begin{itemize}
+		
+		
+		
+\item Statistical models demonstrate superior discriminative ability (AUC),
+
+whereas machine learning models show a marginal advantage in
+
+balancing precision and recall (F1-Score), with the GBM-KDE model
+
+achieving the best overall performance (composite index = 0.908).
+
+
+
+
+
+\item Data augmentation techniques did not further showed significant
+
+augmentation of the performance of the models.
+
+
+
+\item This study oﬀers a path to explore in the pursuit of better maternal
+
+healthcare in Benin, providing both methodological insights and a
+
+framework that future work could build upon to improve early risk
+
+identification
+		
+
+	
+\end{itemize}
+	
+
+\end{frame}
+	% ==================== SLIDE 21 ====================
+\begin{frame}{References}
+	
+	\scriptsize 
+%
+	\bibliography{references.bib}
+\end{frame}
+	
+	% ==================== SLIDE 22 ====================
+	\begin{frame}[plain,c]
+		
+		\begin{center}
+			{\Huge \textbf{Thank You}}
+			
+			\vspace{1cm}
+			
+			{\Large Questions \& Discussion}
+			
+			\vspace{1.5cm}
+			
+			
+			
+		\end{center}
+		
+	\end{frame}
+	
+\end{document}

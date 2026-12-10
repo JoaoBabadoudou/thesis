@@ -1,0 +1,1014 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  12.5pt,
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{Times New Roman}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage{amsmath}      % Core math environments (align, split, etc.)
+\usepackage{amssymb}      % Extended math symbols (ℝ, ∞, etc.)
+\usepackage{amsfonts}     % Additional fonts for math
+\usepackage{mathtools}    % Enhancements to amsmath
+\usepackage{bm}           % Bold math symbols
+
+
+\usepackage{setspace}
+\onehalfspacing
+
+
+
+\usepackage{fancyhdr} % For headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE]{\emph{\rightmark}}
+\fancyhead[LO]{\emph{\leftmark}}
+\fancyhead[LE,RO]{\thepage}
+\usepackage{hyperref} % Load hyperref last
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue
+}
+\setlength{\parindent}{15pt} % Paragraph indentation
+\numberwithin{equation}{section}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Predicting adverse maternal outcomes in severe preeclampsia and eclampsia: a case study in a tertiary hospital},
+  pdfauthor={Joao BABADOUDOU},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Predicting adverse maternal outcomes in severe preeclampsia and
+eclampsia: a case study in a tertiary hospital}
+\author{Joao BABADOUDOU}
+\date{}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\newpage
+
+\section{Introduction}\label{intro}
+
+\subsection{Problmatic and justification}\label{prob}
+
+Preeclampsia is a hypertensive disorder unique to pregnancy, responsible
+for approximately 14\% of maternal deaths and 10-25\% of perinatal
+deaths worldwide {[}\citeproc{ref-bokuda2023}{1}{]}.In Benin's
+Atlantique Department, from 2019 to 2022, severe preeclampsia and its
+complications accounted for 20.65\% of maternal
+deaths{[}\citeproc{ref-y.s.vodouhe2025}{2}{]}. This complex condition,
+affecting multiple bodily systems, is diagnosed by the sudden onset of
+hypertension after 20 weeks of gestation, combined with at least one
+other related complication such as proteinuria, maternal organ
+dysfunction, or uteroplacental dysfunction
+{[}\citeproc{ref-dimitriadis2023}{3}{]}. It exclusively occurs when a
+placenta is present or was recently present and is classified as preterm
+(delivery before 37 weeks), term (delivery at or after 37 weeks), or
+postpartum preeclampsia {[}\citeproc{ref-dimitriadis2023}{3}{]}.
+Characterized by high blood pressure and protein in the urine,
+preeclampsia can lead to severe complications, including organ damage,
+premature birth, and increased maternal and fetal mortality.
+
+This disorder remains one of the leading causes of maternal and
+perinatal morbidity and mortality, especially in low- and middle-income
+countries
+{[}\citeproc{ref-obstetricsandgynaecologystatespecialisthospitalgombe.2022}{4}{]},
+where timely diagnosis and effective treatment are often lacking. Given
+these high stakes, extensive research has been conducted globally,
+including studies by {[}\citeproc{ref-wang2025}{5}{]},
+{[}\citeproc{ref-han2024}{6}{]}, {[}\citeproc{ref-mulla2007}{7}{]},
+{[}\citeproc{ref-melesse2025}{8}{]}, {[}\citeproc{ref-okoror2018}{9}{]},
+and {[}\citeproc{ref-meugene2020}{10}{]}. These studies have primarily
+explored factors influencing the risk of complications for both early
+and late onset {[}\citeproc{ref-jhee2019a}{11}{]}, the impact of
+treatments on pregnancy outcomes {[}\citeproc{ref-berhan2015}{12}{]},
+and the development of predictive models for complications. The majority
+of this research employs prospective, retrospective, and cohort study
+designs, utilizing models such as logistic regression
+{[}\citeproc{ref-veronique2022}{13}{]}, fullPIERS and miniPIERS for
+predicting adverse maternal outcomes {[}\citeproc{ref-ukah2017}{14}{]},
+Support Vector Machines (SVM) {[}\citeproc{ref-zhang2025}{15}{]}, and
+other machine learning approaches.
+
+Nevertheless, many predictors in these models rely on costly or
+inaccessible measurements, hindering their implementation in
+resource-constrained environments and exacerbating disparities in
+mortality rates, which are up to 40 times higher in the least developed
+countries than in Europe {[}\citeproc{ref-tesfahun2023}{16}{]}. In such
+settings, women with severe preeclampsia or eclampsia frequently present
+at tertiary facilities in advanced stages, often requiring urgent
+delivery {[}\citeproc{ref-ngowa2015}{17}{]}. This delays risk
+stratification and strains providers' capacity to deliver targeted care.
+
+To address this gap, we propose developing a simple, rapid, and
+context-adapted predictive model for use in major referral hospitals.
+Specifically, our study will compare a machine learning approache,
+Support Vector Machine ,with traditional logistic regression, using
+retrospective data from a reference hospital in Benin to assess
+performance. The core research question is: How can machine learning
+models, trained on retrospective data from the Abomey-Calavi reference
+hospital, accurately predict the risk of severe maternal complications
+in women with severe preeclampsia or eclampsia to enable timely
+interventions and improve outcomes? Answering this question could
+facilitate earlier risk identification in high-pressure emergency
+settings and enhance care in resource-limited areas.
+
+\subsection{Objectives}\label{obj}
+
+The principal objective of this research is to establish an accurate and
+robust predictive model to provide in probability the risk of severe
+maternal complications in women with severe preeclampsia or eclampsia.
+For reaching this out, let's:
+
+\begin{itemize}
+\item
+  identify the key predictors of complications in women with severe
+  preeclampsia or eclampsia at Abomey-Calavi reference hospital.
+\item
+  compare performance of a Support Vector Machine to the logistic
+  regression model in predictions of maternal risks.
+\end{itemize}
+
+\subsection{Hypothesis}\label{hypo}
+
+Based on the objectives of the study, the following hypotheses are
+proposed:
+
+\begin{itemize}
+\item
+  The blood pression is the most predictive factor of complications in
+  women with severe preeclampsia or eclampsia at Abomey-Calavi reference
+  hospital using the SVM model.
+\item
+  The SVM outperformed the logistic regression in predictions of
+  maternal risks.
+\end{itemize}
+
+\section{Material and methods}\label{material}
+
+\subsection{Sample Size Determination}\label{sec-sample-size}
+
+From June 2018 to April 2025, there were 2,498 cases of severe
+preeclampsia or eclampsia recorded in this hospital. The sample size was
+determined using the formula for estimating a single population
+proportion with finite population correction.
+
+\subsubsection{Sample Size}\label{sample-size}
+
+For a finite population, the required sample size is calculated using
+the following formula {[}\citeproc{ref-cochran1977sampling}{18},
+\citeproc{ref-daniel1999biostatistics}{19}{]}:
+
+\begin{equation}\phantomsection\label{eq-sample-initial}{
+n_0 = \frac{Z^2 \times p \times (1-p)}{d^2}
+}\end{equation}
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(n_0\) = initial sample size (assuming infinite population)
+\item
+  \(Z\) = Z-score corresponding to the desired confidence level
+\item
+  \(p\) = estimated proportion of the population
+\item
+  \(d\) = desired precision (margin of error)
+\end{itemize}
+
+Since the population size (\(N\)) is finite and known, the finite
+population correction (FPC) is applied
+{[}\citeproc{ref-cochran1977sampling}{18}{]}:
+
+\begin{equation}\phantomsection\label{eq-sample-fpc}{
+n = \frac{n_0 \times N}{n_0 + (N - 1)}
+}\end{equation}
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(n\) = adjusted sample size for finite population
+\item
+  \(N\) = total population size
+\end{itemize}
+
+After computation, the total sample size needed is 334. However, for the
+development of a robust prediction model for delivery complications, a
+larger sample size was required. Following the recommendations for
+prediction model development
+{[}\citeproc{ref-peduzzi1996simulation}{20},
+\citeproc{ref-vittinghoff2007relaxing}{21}{]}, which suggest a minimum
+of 10 events per predictor variable (EPV), and accounting for potential
+missing data and the need for model validation, the final sample size
+was set at \textbf{770 cases}.
+
+This represents approximately 30.08\% of the total population and
+provides adequate statistical power for. Table~\ref{tbl-sample-summary}
+presents a summary of the sample size determination parameters and
+results.
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Sample size determination parameters and
+results}\label{tbl-sample-summary}\tabularnewline
+\toprule\noalign{}
+Parameter & Value \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Parameter & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Total Population (N) & 2,498 cases \\
+Confidence Level & 95\% \\
+Margin of Error (d) & 5\% \\
+Proportion (p) & 0.50 \\
+Z-score & 1.96 \\
+Initial Sample Size (infinite) & 385 \\
+Adjusted Sample Size (FPC) & 334 \\
+\textbf{Actual Sample Used} & \textbf{770} \\
+\textbf{Sampling Fraction} & \textbf{30.08\%} \\
+\end{longtable}
+
+\subsubsection{Study variables}\label{study-variables}
+
+The aim was to gather a wide range of variables generally available,
+that could potentially impact the outcomes of pregnancies affected by
+severe preeclampsia or eclampsia. The variables we focused on were
+grouped into four categories: DEMOGRAPHICS \& PREGNANCY CHARACTERISTICS,
+CLINICAL MEASURES, INTERVENTIONS DURING ADMISSION, and PREGNANCY
+OUTCOMES. These categories were selected based on the framework outlined
+by {[}\citeproc{ref-ukah2017}{14}, \citeproc{ref-zhang2025}{15},
+\citeproc{ref-paul2019}{22}--\citeproc{ref-ormesher2023}{24}{]} , which
+emphasizes key factors that could influence maternal health in such
+conditions.
+
+The table below summarizes the variables to be collected across the four
+categories, detailing both the names and definitions of each variable,
+which provide insights into the potential factors that may affect the
+outcomes for pregnant women diagnosed with preeclampsia or eclampsia.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\caption{Variable definition}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Variable}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Definition}
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Variable}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Definition}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{DEMOGRAPHICS \& PREGNANCY CHARACTERISTICS} & \\
+AGE & Patient age in years \\
+Multiple pregnancy & Whether the pregnancy is multiple (Yes/No) \\
+PARITY & Parity ≥1 \\
+GA & Gestational age at admission for delivery (days) \\
+REFERRED & Referred from another hospital? (YES/NO) \\
+\textbf{CLINICAL MEASURES} & \\
+BLOOD & Blood group \\
+RHESUS & Rhesus factor \\
+SYSTOLIC & Systolic blood pressure at admission for delivery, within 24
+h (mmHg) \\
+DIASTOLIC & Diastolic blood pressure at admission for delivery, within
+24 h (mmHg) \\
+TEMPERATURE & Body temperature at admission for delivery \\
+PULSE & Pulse rate per minute \\
+PLATELET & Platelet count (g/l) \\
+\textbf{INTERVENTIONS DURING ADMISSION} & \\
+MgSO4 & MgSO4 administered (YES/NO) \\
+LOXEN & Nicardipine administered (Loxen) (YES/NO) \\
+ALDOMET & Antihypertensive drug (ALDOMET) (YES/NO) \\
+CESAREAN & Was the delivery by cesarean section? (YES/NO) \\
+\textbf{PREGNANCY OUTCOMES} & \\
+NCHILDREN & Number of children \\
+IDEATH & Infant death (before or after discharge) \\
+MDEATH & Maternal death (YES=1/NO=0) \\
+MCOMPLICATIONS & Maternal complications (YES=1/NO=0) \\
+\end{longtable}
+
+\subsection{Modeling}\label{mode}
+
+\subsubsection{Overview of the Modeling
+Strategy}\label{overview-of-the-modeling-strategy}
+
+To predict adverse maternal outcomes in women with severe preeclampsia
+and eclampsia, we employed two supervised machine learning algorithms:
+Logistic Regression (LR) and Support Vector Machine (SVM). These models
+were selected to represent a range of complexity and interpretability:
+from linear (LR), to kernel-based (SVM. Additionnaly, they were
+frequently used to predict complications in Pregnancy as we can see in
+the systematic review of {[}\citeproc{ref-bertini2022}{25}{]}, and there
+were recently used by {[}\citeproc{ref-zhang2025}{15}{]} in a contest of
+PE.
+
+\subsubsection{Data Preprocessing}\label{data-preprocessing}
+
+Proper data preprocessing is essential to ensure the accuracy and
+robustness of predictive models. In this study, we applied a systematic
+preprocessing pipeline to prepare the dataset prior to model training
+and evaluation. The steps include handling missing values, encoding
+categorical variables, feature scaling, and splitting the dataset into
+training and testing subsets.
+
+\paragraph{Handling Missing Values}\label{handling-missing-values}
+
+As the data were collected in a real-world hospital setting, some
+missing values were expected. The strategy for handling missing data
+depended on the type and proportion of missingness:
+
+\begin{itemize}
+\item
+  \textbf{For numerical variables}, if the proportion of missing values
+  was less than 10\%, imputation was performed using the median value to
+  avoid the influence of outliers.
+\item
+  \textbf{For categorical variables}, the most frequent category (mode)
+  was used for imputation.
+\end{itemize}
+
+Variables with a high proportion of missing data (e.g., more than 30\%)
+were excluded from the modeling process due to potential bias and
+unreliability.
+
+All imputation procedures were performed on the training data and then
+applied to the testing data to avoid data leakage.
+
+\paragraph{Feature Scaling}\label{feature-scaling}
+
+Feature scaling was applied to normalize the range of the input
+variables, which is crucial for distance-based models such as SVM. All
+continuous variables (e.g., blood pressure, heart rate, age) were scaled
+using \textbf{z-score standardization}, defined as:
+
+\begin{equation}
+X_{\text{scaled}} = \frac{X - \mu}{\sigma}
+\label{eq:scale}
+\end{equation}
+
+where \(\mu\) and \(\sigma\) are the mean and standard deviation of the
+variable, respectively, computed on the training set. This
+transformation ensures that all features contribute equally to the
+model, especially those involving geometric interpretations such as SVM.
+
+\paragraph{Data Splitting}\label{data-splitting}
+
+The final dataset was randomly partitioned into two sets:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Training set} (80\%): Used to train the models and perform
+  cross-validation for hyperparameter tuning.
+\item
+  \textbf{Testing set} (20\%): Held out to evaluate the final model's
+  performance and generalizability.
+\end{itemize}
+
+To ensure reproducibility and maintain class balance between the outcome
+groups, the split was performed using \textbf{stratified sampling} based
+on the outcome variable (presence or absence of complications).
+
+\subsubsection{Algorithm Description}\label{algorithm-description}
+
+This study applies two supervised learning models,Logistic Regression
+and Support Vector Machine (SVM), to predict the probability of maternal
+or perinatal complications in patients presenting with severe
+preeclampsia or eclampsia. These models rely on routinely collected
+clinical and demographic variables that are readily available in
+emergency settings.
+
+\paragraph{Logistic Regression}\label{logistic-regression}
+
+Logistic Regression is a probabilistic classification method that
+estimates the probability of a binary outcome \(Y \in \{0,1\}\), where
+\(Y = 1\) indicates the occurrence of an adverse maternal or perinatal
+event. The model assumes a linear relationship between the log-odds of
+the outcome and the predictors \(X = (X_1, X_2, \dots, X_p)\)
+{[}\citeproc{ref-matloff2017}{26}{]}:
+
+\begin{equation}
+\log \left( \frac{P(Y = 1 \mid X)}{1 - P(Y = 1 \mid X)} \right) = \beta_0 + \beta_1 X_1 + \cdots + \beta_p X_p
+\label{eq:lr1}
+\end{equation}
+
+Solving for the probability yields:
+
+\begin{equation}
+P(Y = 1 \mid X) = \frac{1}{1 + \exp\left(-(\beta_0 + \beta_1 X_1 + \cdots + \beta_p X_p)\right)}
+\label{eq:lr2}
+\end{equation}
+
+This probability can be directly interpreted as the estimated risk of
+complication, making Logistic Regression particularly suitable for risk
+stratification in clinical settings.
+
+\paragraph{Support Vector Machine
+(SVM)}\label{support-vector-machine-svm}
+
+Support Vector Machines are primarily designed for classification tasks
+by finding a decision boundary that maximizes the margin between two
+classes. For the binary classification problem, SVM assigns labels
+\(Y \in \{-1, 1\}\), and seeks a hyperplane defined by a weight vector
+\(w\) and bias term \(b\), such that:
+
+\begin{equation}
+f(x) = w^T x + b
+\label{eq:svm1}
+\end{equation}
+
+A new observation \(x\) is classified as positive if \(f(x) > 0\), and
+negative otherwise.
+
+\subsubsection{Model Evaluation}\label{model-evaluation}
+
+Model evaluation is a critical step in assessing the effectiveness and
+robustness of the predictive models. In this study, we used multiple
+performance metrics to evaluate the Logistic Regression and Support
+Vector Machine (SVM) models. These metrics provide a comprehensive
+understanding of the models' ability to correctly classify patients who
+are at risk of maternal or perinatal complications.
+
+\paragraph{Evaluation Metrics}\label{evaluation-metrics}
+
+\subparagraph{Accuracy}\label{accuracy}
+
+Accuracy is the most commonly used evaluation metric and represents the
+proportion of correct predictions (both true positives and true
+negatives) out of all predictions. It is calculated as:
+
+\begin{equation}
+Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
+\label{eq:accuracy}
+\end{equation}
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{TP}: True Positives (correctly predicted complications)
+\item
+  \textbf{TN}: True Negatives (correctly predicted non-complications)
+\item
+  \textbf{FP}: False Positives (incorrectly predicted complications)
+\item
+  \textbf{FN}: False Negatives (incorrectly predicted non-complications)
+\end{itemize}
+
+While useful, accuracy can be misleading in imbalanced datasets, where
+one class dominates, and it is often complemented with other metrics.
+
+\subparagraph{F₁-score}\label{fux2081-score}
+
+The \textbf{F₁-score} was used to evaluate model performance in
+predicting adverse maternal outcomes among women with preeclampsia. It
+represents the harmonic mean of \textbf{precision} and \textbf{recall},
+balancing false positives and false negatives---crucial when dealing
+with imbalanced datasets:
+
+\begin{equation}
+F_{1} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\label{eq:f1-score}
+\end{equation}
+
+Here, \textbf{precision} is the proportion of predicted adverse cases
+that were truly adverse, while \textbf{recall} (or sensitivity) measures
+the proportion of actual adverse cases correctly identified. The
+F₁-score is particularly suitable for imbalanced datasets, where adverse
+outcomes are relatively rare, and overall accuracy can be misleading.
+Similar approaches have been used in maternal risk prediction studies
+{[}\citeproc{ref-montgomery-csobuxe1n2024}{27},
+\citeproc{ref-ranjbar2024}{28}{]}.
+
+\paragraph{Cross-Validation}\label{cross-validation}
+
+To prevent overfitting and ensure that the model generalizes well to
+unseen data, \textbf{k-fold cross-validation} was applied. This
+technique splits the dataset into \(k\) subsets, where each subset is
+used as the test set while the remaining subsets are used for training.
+The final performance metrics are averaged over all \(k\) iterations,
+providing a more robust estimate of the model's performance.
+
+\paragraph{Model Comparison}\label{model-comparison}
+
+Both Logistic Regression and Support Vector Machine models were
+evaluated using the metrics described above. The models' performances
+were compared based on their ability to achieve high \textbf{precision},
+\textbf{recall}, and \textbf{AUC} scores, as well as the balance between
+\textbf{sensitivity} and \textbf{specificity}. In clinical settings, a
+higher \textbf{recall} is typically prioritized to ensure that as many
+true cases of complications as possible are detected, even at the risk
+of increasing false positives.
+
+\section{Expected outcomes}\label{expected-outcomes}
+
+This study aims to develop an accurate and clinically useful predictive
+model for identifying the risk of maternal and perinatal complications
+in cases of severe preeclampsia and eclampsia, particularly in the
+context of late admission to a tertiary hospital. By leveraging
+routinely available clinical variables at the time of admission, the
+model is designed to support timely and informed decision-making in
+emergency obstetric care.
+
+Such a tool could play an important role in improving outcomes for
+high-risk pregnancies in low-resource settings, where delays in
+diagnosis and intervention remain a major contributor to maternal and
+perinatal mortality. Ultimately, the implementation of predictive models
+in clinical workflows may help reduce deaths associated with
+hypertensive disorders of pregnancy and contribute to strengthening
+maternal health systems in low- and middle-income countries (LMICs).
+
+\section{Study limitation}\label{study-limitation}
+
+The model was built using only clinical variables available at the time
+of emergency admission, excluding important predictors such as prior
+comorbidities, laboratory results, and antenatal care history. While
+this reflects the reality of urgent obstetric care in low-resource
+settings, it may limit the model's predictive accuracy compared to
+models developed in more data-rich environments. Moreover, the study was
+conducted using data from a single tertiary hospital, which may restrict
+the generalizability of the model to other settings with different
+patient populations, clinical practices, or resource constraints.
+External validation in multiple hospitals or regions would be necessary
+before widespread adoption.
+
+\newpage
+
+\section{Conclusion}\label{conclusion}
+
+This study proposes the development and evaluation of predictive models
+to identify maternal and perinatal complications among women presenting
+with severe preeclampsia or eclampsia, particularly in low-resource
+tertiary hospital settings. By utilizing clinical and demographic
+variables that are readily available at the time of admission, the
+models, Logistic Regression and Support Vector Machine, aim to support
+early risk stratification and guide urgent clinical decision-making.
+
+The proposed approach is designed to be practical and feasible in
+contexts where access to advanced diagnostic tools and complete medical
+histories is limited. Ultimately, this work seeks to contribute to the
+reduction of maternal and neonatal morbidity and mortality associated
+with hypertensive disorders of pregnancy in low- and middle-income
+countries. Future steps will include model validation on external
+datasets and assessment of the models' real-world impact when integrated
+into clinical workflows.
+
+\newpage
+
+\section{Project Time Schedule}\label{project-time-schedule}
+
+\newpage
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{0}{0}
+\bibitem[\citeproctext]{ref-bokuda2023}
+\CSLLeftMargin{1. }%
+\CSLRightInline{Bokuda, K., Ichihara, A.: Preeclampsia up to
+date{\textemdash}What{'}s going on? Hypertension Research. 46,
+1900--1907 (2023). \url{https://doi.org/10.1038/s41440-023-01323-w}}
+
+\bibitem[\citeproctext]{ref-y.s.vodouhe2025}
+\CSLLeftMargin{2. }%
+\CSLRightInline{Y. S. Vodouhe, T., Aboubakar, M., Ogoudjobi, M.,
+Dangbemey, P., Vodouhe, M., Tshabu Aguemon, C., Denakpo, J.:
+Determinants of in-hospital maternal mortality in the atlantique
+department of benin republic from 2019 to 2022. International Journal of
+Reproduction, Contraception, Obstetrics and Gynecology. 14, 1425--1431
+(2025). \url{https://doi.org/10.18203/2320-1770.ijrcog20251220}}
+
+\bibitem[\citeproctext]{ref-dimitriadis2023}
+\CSLLeftMargin{3. }%
+\CSLRightInline{Dimitriadis, E., Rolnik, D.L., Zhou, W.,
+Estrada-Gutierrez, G., Koga, K., Francisco, R.P.V., Whitehead, C.,
+Hyett, J., Silva Costa, F. da, Nicolaides, K., Menkhorst, E.:
+Pre-eclampsia. Nature Reviews Disease Primers. 9, 1--22 (2023).
+\url{https://doi.org/10.1038/s41572-023-00417-6}}
+
+\bibitem[\citeproctext]{ref-obstetricsandgynaecologystatespecialisthospitalgombe.2022}
+\CSLLeftMargin{4. }%
+\CSLRightInline{Obstetrics and Gynaecology, State Specialist Hospital,
+Gombe., Muhammad, S., El-Nafaty, A.U., Garba, M.B., Kullima, A.A.:
+Prevalence and outcomes of eclampsia at federal teaching hospital gombe,
+nigeria. Jewel Journal of Medical Sciences. 3, 117--125 (2022).
+\url{https://doi.org/10.56167/jjms.2022.0302.05}}
+
+\bibitem[\citeproctext]{ref-wang2025}
+\CSLLeftMargin{5. }%
+\CSLRightInline{Wang, R., Du, L., Di, J., Duan, Y., Lian, W., Liu, L.,
+Liu, S., Yang, D., Huo, Y.: Trends and adverse pregnancy outcomes
+associated with preeclampsia: A multi-centre cross-sectional study in
+hebei, china. BMC Pregnancy and Childbirth. 25, 528 (2025).
+\url{https://doi.org/10.1186/s12884-025-07609-w}}
+
+\bibitem[\citeproctext]{ref-han2024}
+\CSLLeftMargin{6. }%
+\CSLRightInline{Han, S., Zhang, H., He, Y., Chen, Q.: Clinical features
+of recurrent preeclampsia: a retrospective study of 109 recurrent
+preeclampsia patients. Hypertension Research. 47, 1410--1419 (2024).
+\url{https://doi.org/10.1038/s41440-024-01623-9}}
+
+\bibitem[\citeproctext]{ref-mulla2007}
+\CSLLeftMargin{7. }%
+\CSLRightInline{Mulla, Z.D., Gonzalez-Sanchez, J.L., Nuwayhid, B.S.:
+Descriptive and clinical epidemiology of preeclampsia and eclampsia in
+Florida. Ethnicity \& Disease. 17, 736--741 (2007)}
+
+\bibitem[\citeproctext]{ref-melesse2025}
+\CSLLeftMargin{8. }%
+\CSLRightInline{Melesse, M.F., Aynalem, G.L., Badi, M.B., Aynalem, B.Y.:
+Maternal outcomes of severe preeclampsia and eclampsia and associated
+factors among women admitted at referral hospitals of amhara regional
+state, institutional-based cross-sectional study, north-west ethiopia.
+Frontiers in Global Women's Health. 6, (2025).
+\url{https://doi.org/10.3389/fgwh.2025.1555778}}
+
+\bibitem[\citeproctext]{ref-okoror2018}
+\CSLLeftMargin{9. }%
+\CSLRightInline{Okoror, C.E.M.: Maternal and perinatal outcome in women
+with eclampsia: A retrospective study at the university of benin
+teaching hospital. International Journal of Reproduction, Contraception,
+Obstetrics and Gynecology. 8, 108 (2018).
+\url{https://doi.org/10.18203/2320-1770.ijrcog20185404}}
+
+\bibitem[\citeproctext]{ref-meugene2020}
+\CSLLeftMargin{10. }%
+\CSLRightInline{M Eugene, I., J Isaac, A.: Seasonal variations in the
+incidence of preeclampsia-eclampsia in bayelsa state in the niger delta
+region of nigeria. Indian Journal of Obstetrics and Gynecology Research.
+7, 157--162 (2020). \url{https://doi.org/10.18231/j.ijogr.2020.033}}
+
+\bibitem[\citeproctext]{ref-jhee2019a}
+\CSLLeftMargin{11. }%
+\CSLRightInline{Jhee, J.H., Lee, S., Park, Y., Lee, S.E., Kim, Y.A.,
+Kang, S.-W., Kwon, J.-Y., Park, J.T.: Prediction model development of
+late-onset preeclampsia using machine learning-based methods. PLOS ONE.
+14, e0221202 (2019). \url{https://doi.org/10.1371/journal.pone.0221202}}
+
+\bibitem[\citeproctext]{ref-berhan2015}
+\CSLLeftMargin{12. }%
+\CSLRightInline{Berhan, Y., Berhan, A.: Should magnesium sulfate be
+administered to women with mild pre{-}eclampsia? A systematic review of
+published reports on eclampsia. Journal of Obstetrics and Gynaecology
+Research. 41, 831--842 (2015). \url{https://doi.org/10.1111/jog.12697}}
+
+\bibitem[\citeproctext]{ref-veronique2022}
+\CSLLeftMargin{13. }%
+\CSLRightInline{Veronique, T., Moufalilou, A., Mathieu, O., Mohamed, D.,
+Patrice, D., René, G., Fanny, H., Christiane, T., Benjamin, H., Jutsin
+Lewis, D.: Maternal and Perinatal Complications of Vascular Pathologies
+Associated with Pregnancy: Frequency and Associated Factors in a Third
+Level Maternity in Benin. Journal of Gynecology and Obstetrics. 10, 60
+(2022). \url{https://doi.org/10.11648/j.jgo.20221002.12}}
+
+\bibitem[\citeproctext]{ref-ukah2017}
+\CSLLeftMargin{14. }%
+\CSLRightInline{Ukah, U.V., Payne, B., Lee, T., Magee, L.A., Dadelszen,
+P. von, fullPIERS, Working Groups, miniPIERS: External Validation of the
+fullPIERS Model for Predicting Adverse Maternal Outcomes in Pregnancy
+Hypertension in Low- and Middle-Income Countries. Hypertension (Dallas,
+Tex.: 1979). 69, 705--711 (2017).
+\url{https://doi.org/10.1161/HYPERTENSIONAHA.116.08706}}
+
+\bibitem[\citeproctext]{ref-zhang2025}
+\CSLLeftMargin{15. }%
+\CSLRightInline{Zhang, Y., Gu, X., Yang, N., Xue, Y., Ma, L., Wang, Y.,
+Zhang, H., Jia, K.: Prediction Models for Late-Onset Preeclampsia: A
+Study Based on Logistic Regression, Support Vector Machine, and Extreme
+Gradient Boosting Models. Biomedicines. 13, 347 (2025).
+\url{https://doi.org/10.3390/biomedicines13020347}}
+
+\bibitem[\citeproctext]{ref-tesfahun2023}
+\CSLLeftMargin{16. }%
+\CSLRightInline{Tesfahun, E., Tadesse, S., Hailu, A., Minda, A., Ekubay,
+M., Tariku, B., Dagnaw, A.: Prevalence of Preeclampsia and Associated
+Factors among Antenatal Care Attending Mothers at Tirunesh Beijing
+General Hospital, Addis Ababa, Ethiopia. Advances in Public Health.
+2023, 1--5 (2023). \url{https://doi.org/10.1155/2023/1132497}}
+
+\bibitem[\citeproctext]{ref-ngowa2015}
+\CSLLeftMargin{17. }%
+\CSLRightInline{Ngowa, J.D.K., Kasia, J.M., Alima, J., Domgue, J.F.,
+Ngassam, A., Bogne, J.B., Mba, S.: Maternal and perinatal complications
+of severe preeclampsia in three referral hospitals in yaoundé, cameroon.
+Open Journal of Obstetrics and Gynecology. 05, 723--730 (2015).
+\url{https://doi.org/10.4236/ojog.2015.512101}}
+
+\bibitem[\citeproctext]{ref-cochran1977sampling}
+\CSLLeftMargin{18. }%
+\CSLRightInline{Cochran, W.G.: Sampling techniques. John Wiley \& Sons,
+New York (1977)}
+
+\bibitem[\citeproctext]{ref-daniel1999biostatistics}
+\CSLLeftMargin{19. }%
+\CSLRightInline{Daniel, W.W.: Biostatistics: A foundation for analysis
+in the health sciences. Wiley, New York (1999)}
+
+\bibitem[\citeproctext]{ref-peduzzi1996simulation}
+\CSLLeftMargin{20. }%
+\CSLRightInline{Peduzzi, P., Concato, J., Kemper, E., Holford, T.R.,
+Feinstein, A.R.: A simulation study of the number of events per variable
+in logistic regression analysis. Journal of Clinical Epidemiology. 49,
+1373--1379 (1996)}
+
+\bibitem[\citeproctext]{ref-vittinghoff2007relaxing}
+\CSLLeftMargin{21. }%
+\CSLRightInline{Vittinghoff, E., McCulloch, C.E.: Relaxing the rule of
+ten events per variable in logistic and cox regression. American Journal
+of Epidemiology. 165, 710--718 (2007)}
+
+\bibitem[\citeproctext]{ref-paul2019}
+\CSLLeftMargin{22. }%
+\CSLRightInline{Paul, T.D., Hastie, R., Tong, S., Keenan, E., Hiscock,
+R., Brownfoot, F.C.: Prediction of adverse maternal outcomes in
+preeclampsia at term. Pregnancy Hypertension. 18, 75--81 (2019).
+\url{https://doi.org/10.1016/j.preghy.2019.09.004}}
+
+\bibitem[\citeproctext]{ref-kokori2024}
+\CSLLeftMargin{23. }%
+\CSLRightInline{Kokori, E., Aderinto, N., Olatunji, G., Komolafe, R.,
+Babalola, E.A., Isarinade, D.T., Moradeyo, A., Muili, A.O., Yusuf, I.A.,
+Omoworare, O.T.: Prevalence and materno-fetal outcomes of
+preeclampsia/eclampsia among pregnant women in nigeria: A systematic
+review and meta-analysis. European Journal of Medical Research. 29, 482
+(2024). \url{https://doi.org/10.1186/s40001-024-02086-x}}
+
+\bibitem[\citeproctext]{ref-ormesher2023}
+\CSLLeftMargin{24. }%
+\CSLRightInline{Ormesher, L., Vause, S., Higson, S., Roberts, A.,
+Clarke, B., Curtis, S., Ordonez, V., Ansari, F., Everett, T.R., Hordern,
+C., Mackillop, L., Stern, V., Bonnett, T., Reid, A., Wallace, S.,
+Oyekan, E., Douglas, H., Cauldwell, M., Reddy, M., Palmer, K., Simpson,
+M., Brennand, J., Minns, L., Freeman, L., Murray, S., Mary, N.,
+Castleman, J., Morris, K.R., Haslett, E., Cassidy, C., Johnstone, E.D.,
+Myers, J.E.: Prevalence of pre-eclampsia and adverse pregnancy outcomes
+in women with pre-existing cardiomyopathy: a multi-centre retrospective
+cohort study. Scientific Reports. 13, 153 (2023).
+\url{https://doi.org/10.1038/s41598-022-26606-z}}
+
+\bibitem[\citeproctext]{ref-bertini2022}
+\CSLLeftMargin{25. }%
+\CSLRightInline{Bertini, A., Salas, R., Chabert, S., Sobrevia, L.,
+Pardo, F.: Using machine learning to predict complications in pregnancy:
+A systematic review. Frontiers in Bioengineering and Biotechnology. 9,
+(2022). \url{https://doi.org/10.3389/fbioe.2021.780389}}
+
+\bibitem[\citeproctext]{ref-matloff2017}
+\CSLLeftMargin{26. }%
+\CSLRightInline{Matloff, N.S.:
+\href{https://doi.org/10.1201/9781315119588}{Statistical regression and
+classification: from linear models to machine learning}. CRC Press, Boca
+Raton (2017)}
+
+\bibitem[\citeproctext]{ref-montgomery-csobuxe1n2024}
+\CSLLeftMargin{27. }%
+\CSLRightInline{Montgomery-Csobán, T., Kavanagh, K., Murray, P.,
+Robertson, C., Barry, S.J.E., Ukah, U.V., Payne, B.A., Nicolaides, K.H.,
+Syngelaki, A., Ionescu, O., Akolekar, R., Hutcheon, J.A., Magee, L.A.,
+Dadelszen, P. von, Brown, M.A., Davis, G.K., Parker, C., Walters, B.N.,
+Sass, N., Ansermino, J.M., Cao, V., Cundiff, G.W., Dadelszen, E.C.M.
+von, Douglas, M.J., Dumont, G.A., Dunsmuir, D.T., Hutcheon, J.A.,
+Joseph, K.S., Lalji, S., Lee, T., Li, J., Lim, K.I., Lisonkova, S.,
+Lott, P., Menzies, J.M., Millman, A.L., Palmer, L., Payne, B.A., Qu, Z.,
+Russell, J.A., Sawchuck, D., Shaw, D., Still, D.K., Ukah, U.V., Wagner,
+B., Walley, K.R., Hugo, D., Gruslin, T. late A., Tawagi, G., Smith,
+G.N., Côté, A.-M., Moutquin, J.-M., Ouellet, A.B., Lee, S.K., Duan, T.,
+Zhou, J., Haniff, T. late F., Mahajan, S., Noovao, A., Karjalainend, H.,
+Kortelainen, A., Laivuori, H., Ganzevoort, J.W., Groen, H., Kyle, P.M.,
+Moore, M.P., Pullar, B., Bhutta, Z.A., Qureshi, R.N., Sikandar, R.,
+Bhutta, T. late S.Z., Cloete, G., Hall, D.R., Papendorp, T. late E. van,
+Steyn, D.W., Biryabarema, C., Mirembe, F., Nakimuli, A., Allotey, J.,
+Thangaratinam, S., Nicolaides, K.H., Ionescu, O., Syngelaki, A., Swiet,
+M. de, Magee, L.A., Dadelszen, P. von, Akolekar, R., Walker, J.J.,
+Robson, S.C., Broughton-Pipkin, F., Loughna, P., Vatish, M., Redman,
+C.W.G., Barry, S.J.E., Kavanagh, K., Montgomery-Csobán, T., Murray, P.,
+Robertson, C., Tsigas, E.Z., Woelkers, D.A., Lindheimer, M.D., Grobman,
+W.A., Sibai, B.M., Merialdi, M., Widmer, M.: Machine learning-enabled
+maternal risk assessment for women with pre-eclampsia (the PIERS-ML
+model): A modelling study. The Lancet Digital Health. 6, e238--e250
+(2024). \url{https://doi.org/10.1016/S2589-7500(23)00267-4}}
+
+\bibitem[\citeproctext]{ref-ranjbar2024}
+\CSLLeftMargin{28. }%
+\CSLRightInline{Ranjbar, A., Montazeri, F., Ghamsari, S.R., Mehrnoush,
+V., Roozbeh, N., Darsareh, F.: Machine learning models for predicting
+preeclampsia: a systematic review. BMC Pregnancy and Childbirth. 24, 6
+(2024). \url{https://doi.org/10.1186/s12884-023-06220-1}}
+
+\end{CSLReferences}
+
+
+
+
+\end{document}

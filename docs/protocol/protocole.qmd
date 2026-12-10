@@ -1,0 +1,230 @@
+---
+title: "Forecasting Preeclampsia Prevalence Using GRU and Time Series Data: A Case Study at the University Hospital of Abomey-Calavi"
+author: "Joao BABADOUDOU"
+format: 
+  pdf:
+    pdf-engine: xelatex
+    include-in-header: preamble.tex
+    mainfont: "Times New Roman"
+    fontsize: 12.5pt
+    number-sections: true 
+    toc: true
+    keep-tex: true
+bibliography: references.bib
+---
+
+\newpage
+
+## Introduction
+
+### Problematic and Justification
+
+Pregnancy is one of the most fundamental biological processes that ensures the survival of the human species, with women occupying a central role in this continuum of life. This idea resonates with the work of evolutionary biologist Sarah Hrdy, who emphasized the profound biological and social importance of maternal roles in the survival of the species [@hrdy2000]. During pregnancy, a highly regulated set of physiological changes takes place, including vascular, hormonal, and immunological adaptations, all of which are crucial for supporting fetal development. These adaptive processes ensure the maternal body can meet the increasing demands of pregnancy. However, when these adaptations fail, complications such as preeclampsia (PE) can arise, posing serious health risks to both the mother and fetus [@kelly1999; @lopesvanbalen2017].
+
+Preeclampsia is a hypertensive disorder unique to pregnancy, affecting approximately 2-4% of pregnancies worldwide [@magee2022]. It is characterized by high blood pressure and protein in the urine, often leading to severe complications such as organ damage, premature birth, and maternal and fetal mortality. Preeclampsia remains one of the leading causes of maternal and perinatal morbidity and mortality, particularly in low- and middle-income countries, where timely diagnosis and effective treatment are often limited. Given the high stakes involved, early detection and accurate prediction of preeclampsia can significantly improve outcomes, making it a priority for maternal health research [@dukedina2023].
+
+Machine learning (ML), a branch of artificial intelligence, has emerged as a transformative tool in the healthcare field, offering the potential to enhance predictions of preeclampsia and other maternal health complications. ML techniques can uncover complex patterns within large datasets of clinical and demographic information that traditional methods may overlook. Among the various ML models, Gated Recurrent Units (GRUs), a type of recurrent neural network (RNN), are particularly well-suited for forecasting time-series data. GRUs are designed to handle sequential data, making them an ideal choice for forecasting the prevalence of conditions like preeclampsia over time, where past trends play a crucial role in predicting future occurrences [@jhee2019].
+
+By integrating GRU models with time series data, we can more accurately forecast preeclampsia prevalence at the University Hospital of Abomey-Calavi, potentially enabling healthcare providers to identify high-risk pregnancies earlier. This could lead to improved resource allocation, better monitoring of maternal health, and ultimately, a reduction in maternal and fetal mortality. Through this study, we aim to harness the power of machine learning to improve maternal health outcomes and contribute to the ongoing efforts to combat preeclampsia in Benin and beyond. \newpage
+
+### Objectives
+
+The primary objective of this study is to forecast the prevalence of preeclampsia (PE) at the University Hospital of Abomey-Calavi using time series data and Gated Recurrent Units (GRU), a type of recurrent neural network (RNN). Specifically, the objectives of this research are:
+
+-   To integrate variables (such as total births per month, pregnant women referred urgently, women in labor referred and admitted to the hospital, obstetrical complications, and maternal deaths) to improve the accuracy and robustness of the preeclampsia prevalence forecast.
+
+-   To assess the performance of the GRU model in comparison to other statistical methods ( ARIMA or SARIMA) in terms of predictive accuracy (using metrics such as RMSE and MAE) for preeclampsia prevalence in the hospital.
+
+-   To identify temporal patterns and anomalies in the preeclampsia data, such as significant increases or decreases in prevalence, and correlate these with clinical and demographic factors to provide actionable insights for improving maternal healthcare.
+
+By achieving these objectives, this study aims to provide a comprehensive model for forecasting preeclampsia prevalence and demonstrate the effectiveness of GRU models in maternal healthcare settings, ultimately contributing to better health outcomes for pregnant women and their children.
+
+### Hypothesis
+
+Based on the objectives of the study, the following hypotheses are proposed:
+
+-   The GRU model will outperform traditional statistical models (such as ARIMA or SARIMA) in forecasting preeclampsia prevalence at the University Hospital of Abomey-Calavi.
+
+-   Including other variables (such as total births, maternal complications, and referrals) will significantly improve the accuracy of the preeclampsia prevalence forecasts.
+
+-   There will be identifiable temporal patterns in preeclampsia prevalence, with certain months or seasons exhibiting higher prevalence rates.
+
+## Methodology
+
+### Study Design and Data collection
+
+For forecasting preeclampsia/eclampsia prevalence, the dataset was provided by the **Head of the Statistics Department** of the referral hospital. The data were originally extracted from the **District Health Information Software 2 (DHIS2)** platform, which serves as a central repository for health information in the hospital. The dataset spans from **January 2016 to April 2025** and includes monthly records on several key maternal health indicators, such as:
+
+| **Variable** | **Description** |
+|------------------------------------|------------------------------------|
+| **number_of births_month** | The total number of births each month. |
+| **pregnant_women urgently_referred** | The number of pregnant women referred urgently and admitted for medical attention. |
+| **women_seen_in_ANC_former** | The number of pregnant women seen in ANC, former patients. |
+| **women_urgently_referred_managed** | The number of women in labor who were urgently referred and managed by the referral hospital. |
+| **NPE** | The total number of severe pre-eclampsia/eclampsia cases. |
+| **direct_obstetrical_complications_managed** | The total number of direct obstetrical complications managed. |
+| **women_seen_in_ANC_new** | The number of pregnant women seen in ANC, new patients. |
+| **postpartum_hemorrhage** | The number of cases of hemorrhage that occurred after delivery. |
+| **in_hospital_maternal_deaths** | The total number of maternal deaths that occurred in the hospital. |
+
+This dataset was used to train and evaluate the GRU model for predicting the prevalence of preeclampsia and eclampsia, aiming to support timely clinical and policy interventions.
+
+### Data processing
+
+Since the data collected is the number of people, we need to compute by ourselves the incifence.
+
+The incidence is generally the number of new cases of a disease or condition (in this case, preeclampsia) during a specified period, relative to the total population at risk.
+
+Incidence of Preeclampsia: To calculate the monthly incidence of preeclampsia, we will divide the number of new cases of preeclampsia in a given month by the total number of pregnant women at risk. The total number of pregnant women at risk could be computed as:
+
+Then, incidence is calculated as:
+
+$$
+\text{Prevalence of PE} = \left( \frac{\text{Number of cases of PE}}{\text{Total number of pregnant women}} \right) \times 100
+$$
+
+Where: - **Number of cases of PE** is the number of women diagnosed with preeclampsia. - **Total number of pregnant women** is the total number of women under consideration for the study.
+
+The result is expressed as a percentage of pregnant women affected by preeclampsia.
+
+**b. Handling Missing Data:**
+
+Missing data is common in time series datasets. To address missing values, we will use linear interpolation for continuous variables and forward-fill or backward-fill strategies where applicable.
+
+**c. Feature Engineering for GRU:**
+
+To prepare the data for a GRU model, we need to transform the data into a supervised learning format where past observations (lags) are used to predict future values. For time series forecasting, lag features are essential as they allow the model to learn from past data to predict future trends.
+
+Create Lag Features: Use the `timetk` package to create lag features for each of the variables.
+
+**d. Data Normalization:**
+
+It's important to normalize the data before feeding it into the GRU model to ensure that each feature contributes equally. we will use z-score normalization for this purpose.
+
+**e. Reshape Data for GRU:**
+
+GRU models in `Kera`s require the data to be reshaped into a 3D array with the structure \[samples, time steps, features\].
+
+Once the data is preprocessed and reshaped, we can proceed to train the GRU model as discussed previously.
+
+### Model formulation
+
+**Gated Recurrent Units (GRU)** are a type of **Recurrent Neural Network (RNN)** that is designed to model sequential data and time series. They are particularly effective for forecasting tasks like predicting **preeclampsia prevalence**, where the sequence of past data influences future outcomes. It was introduced by [@cho2014] as a simplified version of the **Long Short-Term Memory (LSTM)**, aiming to capture the temporal dependencies in the data with fewer parameters, while still providing the ability to model long-range dependencies [@makridakis2018].
+
+#### Mathematical Formulation of GRU
+
+The **GRU** uses gating mechanisms to control the flow of information through the network. The main components of a GRU are:
+
+-   **Update gate (z)**: Determines how much of the previous memory to retain.
+
+-   **Reset gate (r)**: Controls how much of the past information to forget.
+
+The key difference between GRU and other RNN variants is in the gating mechanisms, which allow the model to dynamically adapt and decide what information is important to remember or forget [@gatedre2019]. The mathematical formulations for GRU are as follows:
+
+Let ( $h_t$ ) represent the hidden state at time ( $t$ ), ( $x_t$ ) represent the input at time ( $t$ ), and the **weights** ( $W$ ) are learnable parameters:
+
+-   **Update Gate** ($z$):
+
+The update gate determines how much of the previous hidden state should be carried forward to the current time step. It is computed as follows:
+
+$$ z_t = \sigma(W_z \cdot [h_{t-1}, x_t] + b_z) $$
+
+Where:
+
+-   ( $\sigma$) is the **sigmoid function**, which squashes the values between 0 and 1.
+
+-   ( $W_z$ ) is the weight matrix for the update gate, and ( $b_z$ ) is the bias term.
+
+-   **Reset Gate** (r):
+
+The reset gate controls how much of the previous hidden state should be forgotten. It is calculated as:
+
+$$r_t = \sigma(W_r \cdot [h_{t-1}, x_t] + b_r)$$
+
+Where:
+
+-   ( $W_r$ ) is the weight matrix for the reset gate, and ($b_r$ ) is the bias term.
+
+**Candidate Hidden State** (($\tilde{h}_t$)):
+
+The candidate hidden state represents a potential new hidden state before updating it with the update gate. It is computed as:
+
+$$\tilde{h}_t = \tanh(W_h \cdot [r_t \cdot h_{t-1}, x_t] + b_h) $$
+
+Where:
+
+-   ( $W_h$) is the weight matrix for the candidate hidden state, and ( $b_h$ ) is the bias term.
+
+**Final Hidden State** (h):
+
+Finally, the hidden state ( $h_t$ ) is computed as a weighted combination of the previous hidden state and the candidate hidden state, controlled by the update gate ($z_t$ ):
+
+$$h_t = (1 - z_t) \cdot h_{t-1} + z_t \cdot \tilde{h}_t $$
+
+This equation allows the model to decide whether to keep the previous hidden state ( $h_{t-1}$ ) or update it with the new candidate hidden state ( $\tilde{h}_t$ ).
+
+![GRU model](GRU12.jpg){fig-align="center"}
+
+#### GRU Model Architecture
+
+The GRU model architecture is simple but powerful. It consists of the following steps:
+
+1.  **Input Layer**: The model receives a sequence of inputs ( $x_t$ ), such as **clinical data** (e.g., number of births, maternal complications) and **preeclampsia prevalence**.
+2.  **GRU Layers**: One or more **GRU layers** process the sequential data, where each GRU unit applies the gating mechanisms to decide which information to retain and which to forget.
+3.  **Output Layer**: After processing the sequential data, the model outputs the prediction for **preeclampsia prevalence** at the next time step, typically through a **Dense layer**.
+
+#### Model evaluation
+
+To evaluate the model, two metrics will be used: **Root Mean Squared Error (RMSE)** and **Mean Absolute Error (MAE)**. They are recommended as effective and widely used metrics to evaluate the performance of GRU models in predictive tasks[@sezer2020].
+
+The **Root Mean Squared Error (RMSE)** measures the average magnitude of the error between the predicted and actual values, with a penalty for larger errors.
+
+The formula for **RMSE** is:
+
+$$
+RMSE = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}
+$$
+
+Where:
+
+-   $y_i$ is the actual value for the $i^{th}$ data point.
+
+-   $\hat{y}_i$ is the predicted value for the $i^{th}$ data point.
+
+-   $n$ is the total number of data points.
+
+The Mean Absolute Error (MAE) measures the average magnitude of the errors in a set of predictions, without considering their direction. Unlike RMSE, MAE gives equal weight to all errors.
+
+The formula for MAE is:
+
+$$
+MAE = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|
+$$
+
+Where:
+
+-   $n$ is the number of data points.
+
+-   $y_i$ is the actual value for the $i$-th data point.
+
+-   $\hat{y}_i$ is the predicted value for the $i$-th data point.
+
+## Expected outcomes
+
+The expected outcomes of this study are multifaceted, contributing both to the scientific understanding and practical management of preeclampsia (PE) at the University Hospital of Abomey-Calavi. First, the integration of multiple clinical and demographic variables into the GRU model is anticipated to significantly enhance the accuracy and robustness of preeclampsia prevalence forecasts, allowing for more precise predictions of future trends. By comparing the performance of the GRU model with other traditional statistical methods such as ARIMA and SARIMA, this research will provide valuable insights into the advantages of using deep learning techniques over conventional approaches in medical forecasting. The use of metrics like Root Mean Squared Error (RMSE) and Mean Absolute Error (MAE) will facilitate a clear evaluation of model performance, allowing for objective comparison. Furthermore, the identification of temporal patterns and anomalies in the preeclampsia data will enable the detection of significant changes in prevalence, which can be linked to others factors. These insights are expected to serve as a foundation for targeted interventions and improved decision-making in maternal healthcare, potentially leading to better management of resources and a reduction in maternal morbidity and mortality. This study’s findings may also lay the groundwork for future research in predictive modeling for other health conditions.
+
+## Study limitations
+
+The relatively short time span of data from June 2018 to April 2025 may restrict the model's ability to capture long-term trends or seasonal variations in preeclampsia prevalence. Additionally, the risk of overfitting in deep learning models, especially when dealing with limited or imperfect data, could result in a model that performs well on training data but struggles to generalize to new data. Moreover, the quality and consistency of the data, including others factors, play a significant role in the model’s performance, and any inaccuracies or biases in the dataset could compromise the reliability of the predictions. Finally, the exclusion of external variables such as environmental factors or healthcare policy changes could limit the generalizability of the findings to broader populations or other healthcare settings.
+
+Future work could address these limitations by Incorporating additional external variables, such as environmental factors, could improve the model's predictive power and provide a more holistic understanding of preeclampsia's prevalence [@wacker1998; @meugene2020; @xie2025]. Furthermore, comparing GRU with other machine learning models like LSTM or Random Forests could offer a broader perspective on the best forecasting approach. The study could also explore real-time forecasting systems, enabling continuous prediction updates and immediate decision-making for healthcare providers. Finally, validating the model across different geographical locations or healthcare settings would enhance its generalizability, while the integration of predictive insights into early intervention programs could significantly improve maternal healthcare outcomes.
+
+\newpage
+
+## Conclusion
+
+In this study, we aim to develop a predictive model for the prevalence of preeclampsia (PE) using time series data and Gated Recurrent Unit (GRU) networks. By leveraging historical data on various maternal health indicators, we seek to forecast the monthly trends in the prevalence of PE at the University Hospital of Abomey Calavi Zone. The application of deep learning models, particularly GRU, will allow for the accurate capturing of complex temporal patterns, which are essential healthcare. Our research will contribute to the growing body of knowledge on predictive healthcare analytics and will provide valuable insights for healthcare providers. The model's results could be used optimize the allocation of resources, ultimately improving maternal outcomes.
+
+\newpage
+
+## References

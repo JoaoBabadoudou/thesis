@@ -1,0 +1,289 @@
+---
+title: "Predicting adverse maternal outcomes in severe preeclampsia and eclampsia: a case study in a tertiary hospital"
+author: "Joao BABADOUDOU"
+format: 
+  pdf:
+    pdf-engine: xelatex
+    include-in-header: preamble.tex
+    mainfont: "Times New Roman"
+    fontsize: 12.5pt
+    number-sections: true 
+    toc: true
+    toc-depth: 3
+    keep-tex: true
+bibliography: references.bib
+colorlinks: true
+link-citations: true
+csl: abhandlungen-aus-dem-mathematischen-seminar-der-universitat-hamburg.csl
+---
+
+\newpage
+
+# Introduction {#intro}
+
+## Problmatic and justification {#prob}
+
+Preeclampsia is a hypertensive disorder unique to pregnancy, responsible for approximately 14% of maternal deaths and 10-25% of perinatal deaths worldwide [@bokuda2023].In Benin's Atlantique Department, from 2019 to 2022, severe preeclampsia and its complications accounted for 20.65% of maternal deaths[@y.s.vodouhe2025]. This complex condition, affecting multiple bodily systems, is diagnosed by the sudden onset of hypertension after 20 weeks of gestation, combined with at least one other related complication such as proteinuria, maternal organ dysfunction, or uteroplacental dysfunction [@dimitriadis2023]. It exclusively occurs when a placenta is present or was recently present and is classified as preterm (delivery before 37 weeks), term (delivery at or after 37 weeks), or postpartum preeclampsia [@dimitriadis2023]. Characterized by high blood pressure and protein in the urine, preeclampsia can lead to severe complications, including organ damage, premature birth, and increased maternal and fetal mortality.
+
+This disorder remains one of the leading causes of maternal and perinatal morbidity and mortality, especially in low- and middle-income countries [@obstetricsandgynaecologystatespecialisthospitalgombe.2022], where timely diagnosis and effective treatment are often lacking. Given these high stakes, extensive research has been conducted globally, including studies by [@wang2025], [@han2024], [@mulla2007], [@melesse2025], [@okoror2018], and [@meugene2020]. These studies have primarily explored factors influencing the risk of complications for both early and late onset [@jhee2019a], the impact of treatments on pregnancy outcomes [@berhan2015], and the development of predictive models for complications. The majority of this research employs prospective, retrospective, and cohort study designs, utilizing models such as logistic regression [@veronique2022], fullPIERS and miniPIERS for predicting adverse maternal outcomes [@ukah2017], Support Vector Machines (SVM) [@zhang2025], and other machine learning approaches.
+
+Nevertheless, many predictors in these models rely on costly or inaccessible measurements, hindering their implementation in resource-constrained environments and exacerbating disparities in mortality rates, which are up to 40 times higher in the least developed countries than in Europe [@tesfahun2023]. In such settings, women with severe preeclampsia or eclampsia frequently present at tertiary facilities in advanced stages, often requiring urgent delivery [@ngowa2015]. This delays risk stratification and strains providers' capacity to deliver targeted care.
+
+To address this gap, we propose developing a simple, rapid, and context-adapted predictive model for use in major referral hospitals. Specifically, our study will compare a machine learning approache, Support Vector Machine ,with traditional logistic regression, using retrospective data from a reference hospital in Benin to assess performance. The core research question is: How can machine learning models, trained on retrospective data from the Abomey-Calavi reference hospital, accurately predict the risk of severe maternal complications in women with severe preeclampsia or eclampsia to enable timely interventions and improve outcomes? Answering this question could facilitate earlier risk identification in high-pressure emergency settings and enhance care in resource-limited areas.
+
+## Objectives {#obj}
+
+The principal objective of this research is to establish an accurate and robust predictive model to provide in probability the risk of severe maternal complications in women with severe preeclampsia or eclampsia. For reaching this out, let's:
+
+-   identify the key predictors of complications in women with severe preeclampsia or eclampsia at Abomey-Calavi reference hospital.
+
+-   compare performance of a Support Vector Machine to the logistic regression model in predictions of maternal risks.
+
+## Hypothesis {#hypo}
+
+Based on the objectives of the study, the following hypotheses are proposed:
+
+-   The blood pression is the most predictive factor of complications in women with severe preeclampsia or eclampsia at Abomey-Calavi reference hospital using the SVM model.
+
+-   The SVM outperformed the logistic regression in predictions of maternal risks.
+
+# Material and methods {#material}
+
+## Sample Size Determination {#sec-sample-size}
+
+From June 2018 to April 2025, there were 2,498 cases of severe preeclampsia or eclampsia recorded in this hospital. The sample size was determined using the formula for estimating a single population proportion with finite population correction.
+
+### Sample Size
+
+For a finite population, the required sample size is calculated using the following formula [@cochran1977sampling; @daniel1999biostatistics]:
+
+$$
+n_0 = \frac{Z^2 \times p \times (1-p)}{d^2}
+$$ {#eq-sample-initial}
+
+where:
+
+-   $n_0$ = initial sample size (assuming infinite population)
+-   $Z$ = Z-score corresponding to the desired confidence level
+-   $p$ = estimated proportion of the population
+-   $d$ = desired precision (margin of error)
+
+Since the population size ($N$) is finite and known, the finite population correction (FPC) is applied [@cochran1977sampling]:
+
+$$
+n = \frac{n_0 \times N}{n_0 + (N - 1)}
+$$ {#eq-sample-fpc}
+
+where:
+
+-   $n$ = adjusted sample size for finite population
+-   $N$ = total population size
+
+After computation, the total sample size needed is 334. However, for the development of a robust prediction model for delivery complications, a larger sample size was required. Following the recommendations for prediction model development [@peduzzi1996simulation; @vittinghoff2007relaxing], which suggest a minimum of 10 events per predictor variable (EPV), and accounting for potential missing data and the need for model validation, the final sample size was set at **770 cases**.
+
+This represents approximately 30.08% of the total population and provides adequate statistical power for. @tbl-sample-summary presents a summary of the sample size determination parameters and results.
+
+| Parameter                      | Value       |
+|--------------------------------|-------------|
+| Total Population (N)           | 2,498 cases |
+| Confidence Level               | 95%         |
+| Margin of Error (d)            | 5%          |
+| Proportion (p)                 | 0.50        |
+| Z-score                        | 1.96        |
+| Initial Sample Size (infinite) | 385         |
+| Adjusted Sample Size (FPC)     | 334         |
+| **Actual Sample Used**         | **770**     |
+| **Sampling Fraction**          | **30.08%**  |
+
+: Sample size determination parameters and results {#tbl-sample-summary}
+
+### Study variables
+
+The aim was to gather a wide range of variables generally available, that could potentially impact the outcomes of pregnancies affected by severe preeclampsia or eclampsia. The variables we focused on were grouped into four categories: DEMOGRAPHICS & PREGNANCY CHARACTERISTICS, CLINICAL MEASURES, INTERVENTIONS DURING ADMISSION, and PREGNANCY OUTCOMES. These categories were selected based on the framework outlined by [@zhang2025; @ukah2017; @paul2019; @kokori2024; @ormesher2023] , which emphasizes key factors that could influence maternal health in such conditions.
+
+The table below summarizes the variables to be collected across the four categories, detailing both the names and definitions of each variable, which provide insights into the potential factors that may affect the outcomes for pregnant women diagnosed with preeclampsia or eclampsia.
+
+| **Variable** | **Definition** |
+|------------------------------------|------------------------------------|
+| **DEMOGRAPHICS & PREGNANCY CHARACTERISTICS** |  |
+| AGE | Patient age in years |
+| Multiple pregnancy | Whether the pregnancy is multiple (Yes/No) |
+| PARITY | Parity ≥1 |
+| GA | Gestational age at admission for delivery (days) |
+| REFERRED | Referred from another hospital? (YES/NO) |
+| **CLINICAL MEASURES** |  |
+| BLOOD | Blood group |
+| RHESUS | Rhesus factor |
+| SYSTOLIC | Systolic blood pressure at admission for delivery, within 24 h (mmHg) |
+| DIASTOLIC | Diastolic blood pressure at admission for delivery, within 24 h (mmHg) |
+| TEMPERATURE | Body temperature at admission for delivery |
+| PULSE | Pulse rate per minute |
+| PLATELET | Platelet count (g/l) |
+| **INTERVENTIONS DURING ADMISSION** |  |
+| MgSO4 | MgSO4 administered (YES/NO) |
+| LOXEN | Nicardipine administered (Loxen) (YES/NO) |
+| ALDOMET | Antihypertensive drug (ALDOMET) (YES/NO) |
+| CESAREAN | Was the delivery by cesarean section? (YES/NO) |
+| **PREGNANCY OUTCOMES** |  |
+| NCHILDREN | Number of children |
+| IDEATH | Infant death (before or after discharge) |
+| MDEATH | Maternal death (YES=1/NO=0) |
+| MCOMPLICATIONS | Maternal complications (YES=1/NO=0) |
+
+: Variable definition
+
+## Modeling {#mode}
+
+### Overview of the Modeling Strategy
+
+To predict adverse maternal outcomes in women with severe preeclampsia and eclampsia, we employed two supervised machine learning algorithms: Logistic Regression (LR) and Support Vector Machine (SVM). These models were selected to represent a range of complexity and interpretability: from linear (LR), to kernel-based (SVM. Additionnaly, they were frequently used to predict complications in Pregnancy as we can see in the systematic review of [@bertini2022], and there were recently used by [@zhang2025] in a contest of PE.
+
+### Data Preprocessing
+
+Proper data preprocessing is essential to ensure the accuracy and robustness of predictive models. In this study, we applied a systematic preprocessing pipeline to prepare the dataset prior to model training and evaluation. The steps include handling missing values, encoding categorical variables, feature scaling, and splitting the dataset into training and testing subsets.
+
+#### Handling Missing Values
+
+As the data were collected in a real-world hospital setting, some missing values were expected. The strategy for handling missing data depended on the type and proportion of missingness:
+
+-   **For numerical variables**, if the proportion of missing values was less than 10%, imputation was performed using the median value to avoid the influence of outliers.
+
+-   **For categorical variables**, the most frequent category (mode) was used for imputation.
+
+Variables with a high proportion of missing data (e.g., more than 30%) were excluded from the modeling process due to potential bias and unreliability.
+
+All imputation procedures were performed on the training data and then applied to the testing data to avoid data leakage.
+
+#### Feature Scaling
+
+Feature scaling was applied to normalize the range of the input variables, which is crucial for distance-based models such as SVM. All continuous variables (e.g., blood pressure, heart rate, age) were scaled using **z-score standardization**, defined as:
+
+```{=latex}
+\begin{equation}
+X_{\text{scaled}} = \frac{X - \mu}{\sigma}
+\label{eq:scale}
+\end{equation}
+```
+
+where $\mu$ and $\sigma$ are the mean and standard deviation of the variable, respectively, computed on the training set. This transformation ensures that all features contribute equally to the model, especially those involving geometric interpretations such as SVM.
+
+#### Data Splitting
+
+The final dataset was randomly partitioned into two sets:
+
+-   **Training set** (80%): Used to train the models and perform cross-validation for hyperparameter tuning.
+-   **Testing set** (20%): Held out to evaluate the final model's performance and generalizability.
+
+To ensure reproducibility and maintain class balance between the outcome groups, the split was performed using **stratified sampling** based on the outcome variable (presence or absence of complications).
+
+### Algorithm Description
+
+This study applies two supervised learning models,Logistic Regression and Support Vector Machine (SVM), to predict the probability of maternal or perinatal complications in patients presenting with severe preeclampsia or eclampsia. These models rely on routinely collected clinical and demographic variables that are readily available in emergency settings.
+
+#### Logistic Regression
+
+Logistic Regression is a probabilistic classification method that estimates the probability of a binary outcome $Y \in \{0,1\}$, where $Y = 1$ indicates the occurrence of an adverse maternal or perinatal event. The model assumes a linear relationship between the log-odds of the outcome and the predictors $X = (X_1, X_2, \dots, X_p)$ [@matloff2017]:
+
+```{=latex}
+\begin{equation}
+\log \left( \frac{P(Y = 1 \mid X)}{1 - P(Y = 1 \mid X)} \right) = \beta_0 + \beta_1 X_1 + \cdots + \beta_p X_p
+\label{eq:lr1}
+\end{equation}
+```
+
+Solving for the probability yields:
+
+```{=latex}
+\begin{equation}
+P(Y = 1 \mid X) = \frac{1}{1 + \exp\left(-(\beta_0 + \beta_1 X_1 + \cdots + \beta_p X_p)\right)}
+\label{eq:lr2}
+\end{equation}
+```
+
+This probability can be directly interpreted as the estimated risk of complication, making Logistic Regression particularly suitable for risk stratification in clinical settings.
+
+#### Support Vector Machine (SVM)
+
+Support Vector Machines are primarily designed for classification tasks by finding a decision boundary that maximizes the margin between two classes. For the binary classification problem, SVM assigns labels $Y \in \{-1, 1\}$, and seeks a hyperplane defined by a weight vector $w$ and bias term $b$, such that:
+
+```{=latex}
+\begin{equation}
+f(x) = w^T x + b
+\label{eq:svm1}
+\end{equation}
+```
+
+A new observation $x$ is classified as positive if $f(x) > 0$, and negative otherwise.
+
+### Model Evaluation
+
+Model evaluation is a critical step in assessing the effectiveness and robustness of the predictive models. In this study, we used multiple performance metrics to evaluate the Logistic Regression and Support Vector Machine (SVM) models. These metrics provide a comprehensive understanding of the models' ability to correctly classify patients who are at risk of maternal or perinatal complications.
+
+#### Evaluation Metrics
+
+##### Accuracy
+
+Accuracy is the most commonly used evaluation metric and represents the proportion of correct predictions (both true positives and true negatives) out of all predictions. It is calculated as:
+
+```{=latex}
+\begin{equation}
+Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
+\label{eq:accuracy}
+\end{equation}
+```
+
+where:
+
+-   **TP**: True Positives (correctly predicted complications)
+-   **TN**: True Negatives (correctly predicted non-complications)
+-   **FP**: False Positives (incorrectly predicted complications)
+-   **FN**: False Negatives (incorrectly predicted non-complications)
+
+While useful, accuracy can be misleading in imbalanced datasets, where one class dominates, and it is often complemented with other metrics.
+
+##### F₁-score
+
+The **F₁-score** was used to evaluate model performance in predicting adverse maternal outcomes among women with preeclampsia. It represents the harmonic mean of **precision** and **recall**, balancing false positives and false negatives—crucial when dealing with imbalanced datasets:
+
+```{=latex}
+\begin{equation}
+F_{1} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\label{eq:f1-score}
+\end{equation}
+```
+
+Here, **precision** is the proportion of predicted adverse cases that were truly adverse, while **recall** (or sensitivity) measures the proportion of actual adverse cases correctly identified. The F₁-score is particularly suitable for imbalanced datasets, where adverse outcomes are relatively rare, and overall accuracy can be misleading. Similar approaches have been used in maternal risk prediction studies [@montgomery-csobán2024; @ranjbar2024].
+
+#### Cross-Validation
+
+To prevent overfitting and ensure that the model generalizes well to unseen data, **k-fold cross-validation** was applied. This technique splits the dataset into $k$ subsets, where each subset is used as the test set while the remaining subsets are used for training. The final performance metrics are averaged over all $k$ iterations, providing a more robust estimate of the model's performance.
+
+#### Model Comparison
+
+Both Logistic Regression and Support Vector Machine models were evaluated using the metrics described above. The models' performances were compared based on their ability to achieve high **precision**, **recall**, and **AUC** scores, as well as the balance between **sensitivity** and **specificity**. In clinical settings, a higher **recall** is typically prioritized to ensure that as many true cases of complications as possible are detected, even at the risk of increasing false positives.
+
+# Expected outcomes
+
+This study aims to develop an accurate and clinically useful predictive model for identifying the risk of maternal and perinatal complications in cases of severe preeclampsia and eclampsia, particularly in the context of late admission to a tertiary hospital. By leveraging routinely available clinical variables at the time of admission, the model is designed to support timely and informed decision-making in emergency obstetric care.
+
+Such a tool could play an important role in improving outcomes for high-risk pregnancies in low-resource settings, where delays in diagnosis and intervention remain a major contributor to maternal and perinatal mortality. Ultimately, the implementation of predictive models in clinical workflows may help reduce deaths associated with hypertensive disorders of pregnancy and contribute to strengthening maternal health systems in low- and middle-income countries (LMICs).
+
+# Study limitation
+
+The model was built using only clinical variables available at the time of emergency admission, excluding important predictors such as prior comorbidities, laboratory results, and antenatal care history. While this reflects the reality of urgent obstetric care in low-resource settings, it may limit the model’s predictive accuracy compared to models developed in more data-rich environments. Moreover, the study was conducted using data from a single tertiary hospital, which may restrict the generalizability of the model to other settings with different patient populations, clinical practices, or resource constraints. External validation in multiple hospitals or regions would be necessary before widespread adoption.
+
+\newpage
+
+# Conclusion
+
+This study proposes the development and evaluation of predictive models to identify maternal and perinatal complications among women presenting with severe preeclampsia or eclampsia, particularly in low-resource tertiary hospital settings. By utilizing clinical and demographic variables that are readily available at the time of admission, the models, Logistic Regression and Support Vector Machine, aim to support early risk stratification and guide urgent clinical decision-making.
+
+The proposed approach is designed to be practical and feasible in contexts where access to advanced diagnostic tools and complete medical histories is limited. Ultimately, this work seeks to contribute to the reduction of maternal and neonatal morbidity and mortality associated with hypertensive disorders of pregnancy in low- and middle-income countries. Future steps will include model validation on external datasets and assessment of the models' real-world impact when integrated into clinical workflows.
+
+\newpage
+
+# Project Time Schedule
+
+\newpage
+
+# References
